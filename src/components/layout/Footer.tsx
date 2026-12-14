@@ -151,15 +151,7 @@ export function Footer({
             &copy; 2026 {settings.agencyName}. All rights
             reserved.
           </p>
-          <div className="flex items-center gap-6">
-            <span>Built with creativity by {settings.founderInformation.name}.</span>
-            <Link
-              href="/admin"
-              className="text-[#8C8C94]/70 transition-colors hover:text-[#F5F3EF]"
-            >
-              Admin
-            </Link>
-          </div>
+          <span>Built with creativity by {settings.founderInformation.name}.</span>
         </div>
       </div>
     </footer>
