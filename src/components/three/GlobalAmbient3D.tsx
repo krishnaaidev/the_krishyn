@@ -4,7 +4,15 @@ import { useRef, useMemo, useEffect, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-function AmbientLattice({
+const ORBITAL_WORLDS = [
+  { pos: [-4.5, 2.2, -5] as [number, number, number], scale: 0.75, color: "#C5F467", speed: 0.35 },
+  { pos: [4.8, -1.8, -7] as [number, number, number], scale: 1.05, color: "#F5F3EF", speed: -0.25 },
+  { pos: [-3.2, -3.4, -9] as [number, number, number], scale: 0.6, color: "#8C8C94", speed: 0.4 },
+  { pos: [3.6, 3.1, -11] as [number, number, number], scale: 0.85, color: "#C5F467", speed: -0.3 },
+  { pos: [0.4, -0.5, -13] as [number, number, number], scale: 1.35, color: "#F5F3EF", speed: 0.18 },
+];
+
+function MultiverseScene({
   pointerRef,
   scrollRef,
   reducedMotion,
@@ -13,78 +21,127 @@ function AmbientLattice({
   scrollRef: React.MutableRefObject<number>;
   reducedMotion: boolean;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
-  const pointsRef = useRef<THREE.Points>(null);
+  const universeRef = useRef<THREE.Group>(null);
+  const starsRef = useRef<THREE.Points>(null);
+  const portalARef = useRef<THREE.Mesh>(null);
+  const portalBRef = useRef<THREE.Mesh>(null);
+  const portalCRef = useRef<THREE.Mesh>(null);
+  const worldRefs = useRef<(THREE.Mesh | null)[]>([]);
 
-  const particlePositions = useMemo(() => {
-    const count = 240;
+  const starPositions = useMemo(() => {
+    const count = 650;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      // Deterministic pseudo-random distribution
-      const angle = i * 2.39996;
-      const radius = 3.2 + ((i * 17) % 100) / 16;
-      positions[i * 3] = Math.cos(angle) * radius;
-      positions[i * 3 + 1] = (((i * 31) % 100) / 100 - 0.5) * 14;
-      positions[i * 3 + 2] = Math.sin(angle) * radius - 3;
+      const theta = i * 2.39996;
+      const r = 1.8 + ((i * 29) % 100) / 8;
+      positions[i * 3] = Math.cos(theta) * r;
+      positions[i * 3 + 1] = Math.sin(theta) * r * 0.75;
+      positions[i * 3 + 2] = -((i * 19) % 100) * 0.22 + 2;
     }
     return positions;
   }, []);
 
   useFrame((state, delta) => {
-    if (reducedMotion || !groupRef.current) return;
+    if (reducedMotion || !universeRef.current) return;
 
-    const targetX = pointerRef.current.y * 0.18 + scrollRef.current * 0.35;
-    const targetY =
-      pointerRef.current.x * 0.22 + state.clock.elapsedTime * 0.04;
+    const t = state.clock.elapsedTime;
+    const targetX = pointerRef.current.y * 0.22;
+    const targetY = pointerRef.current.x * 0.28 + t * 0.03;
+    const targetZ = scrollRef.current * 4.2;
 
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(
-      groupRef.current.rotation.x,
+    universeRef.current.rotation.x = THREE.MathUtils.lerp(
+      universeRef.current.rotation.x,
       targetX,
       delta * 1.8
     );
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(
-      groupRef.current.rotation.y,
+    universeRef.current.rotation.y = THREE.MathUtils.lerp(
+      universeRef.current.rotation.y,
       targetY,
       delta * 1.8
     );
+    universeRef.current.position.z = THREE.MathUtils.lerp(
+      universeRef.current.position.z,
+      targetZ,
+      delta * 2.2
+    );
 
-    if (pointsRef.current) {
-      pointsRef.current.rotation.y -= delta * 0.025;
+    if (portalARef.current) {
+      portalARef.current.rotation.z += delta * 0.12;
+      portalARef.current.rotation.x = Math.sin(t * 0.25) * 0.35 + 0.6;
+    }
+    if (portalBRef.current) {
+      portalBRef.current.rotation.z -= delta * 0.09;
+      portalBRef.current.rotation.y = Math.cos(t * 0.2) * 0.4 + 0.5;
+    }
+    if (portalCRef.current) {
+      portalCRef.current.rotation.x += delta * 0.07;
+      portalCRef.current.rotation.z -= delta * 0.06;
+    }
+
+    worldRefs.current.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const cfg = ORBITAL_WORLDS[idx];
+      mesh.rotation.x += delta * cfg.speed * 0.6;
+      mesh.rotation.y += delta * cfg.speed;
+      mesh.position.y = cfg.pos[1] + Math.sin(t * 0.6 + idx) * 0.35;
+    });
+
+    if (starsRef.current) {
+      starsRef.current.rotation.z += delta * 0.015;
     }
   });
 
   return (
-    <group ref={groupRef}>
-      {/* Subtle large wireframe icosahedron */}
-      <mesh position={[0, 0, -4]} scale={6.5}>
-        <icosahedronGeometry args={[1, 1]} />
-        <meshBasicMaterial
-          color="#C5F467"
-          wireframe
-          transparent
-          opacity={0.07}
-        />
+    <group ref={universeRef}>
+      {/* Dimensional Portal Rings */}
+      <mesh ref={portalARef} position={[0, 0, -6]} rotation={[0.6, 0.3, 0]}>
+        <torusGeometry args={[4.4, 0.025, 16, 120]} />
+        <meshBasicMaterial color="#C5F467" transparent opacity={0.28} />
       </mesh>
 
-      {/* Secondary architectural torus */}
-      <mesh position={[0, 0, -5]} rotation={[Math.PI / 3, 0.4, 0]}>
-        <torusGeometry args={[5.5, 0.015, 12, 96]} />
-        <meshBasicMaterial color="#8C8C94" transparent opacity={0.14} />
+      <mesh ref={portalBRef} position={[0, 0, -9]} rotation={[-0.5, 0.7, 0.4]}>
+        <torusGeometry args={[6.2, 0.02, 16, 120]} />
+        <meshBasicMaterial color="#F5F3EF" transparent opacity={0.18} />
       </mesh>
 
-      {/* Floating spatial particle field */}
-      <points ref={pointsRef}>
+      <mesh ref={portalCRef} position={[0, 0, -12]} rotation={[0.9, -0.4, 0.2]}>
+        <torusGeometry args={[8.4, 0.02, 16, 120]} />
+        <meshBasicMaterial color="#8C8C94" transparent opacity={0.16} />
+      </mesh>
+
+      {/* Parallel Polyhedral Worlds */}
+      {ORBITAL_WORLDS.map((w, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            worldRefs.current[i] = el;
+          }}
+          position={w.pos}
+          scale={w.scale}
+        >
+          <icosahedronGeometry args={[1, 1]} />
+          <meshBasicMaterial
+            color={w.color}
+            wireframe
+            transparent
+            opacity={0.22}
+          />
+        </mesh>
+      ))}
+
+      {/* Deep Multiverse Starfield */}
+      <points ref={starsRef}>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            args={[particlePositions, 3]}
+            args={[starPositions, 3]}
           />
         </bufferGeometry>
         <pointsMaterial
-          color="#C5F467"
-          size={0.06}
+          color="#F5F3EF"
+          size={0.055}
           transparent
-          opacity={0.45}
+          opacity={0.55}
           sizeAttenuation
         />
       </points>
@@ -152,10 +209,10 @@ export function GlobalAmbient3D() {
     >
       <Canvas
         dpr={[1, 1.5]}
-        camera={{ position: [0, 0, 7], fov: 50 }}
+        camera={{ position: [0, 0, 7], fov: 55 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
-        <AmbientLattice
+        <MultiverseScene
           pointerRef={pointerRef}
           scrollRef={scrollRef}
           reducedMotion={reducedMotion}
