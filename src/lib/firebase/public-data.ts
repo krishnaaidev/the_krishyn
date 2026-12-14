@@ -126,23 +126,92 @@ export async function getPublishedProjects(): Promise<Project[]> {
   if (!db) return DEFAULT_PROJECTS.filter((p) => p.published);
 
   try {
-    const snap = await db
-      .collection("projects")
-      .where("published", "==", true)
-      .orderBy("createdAt", "desc")
-      .get();
+    const [projSnap, photoSnap, filmSnap] = await Promise.all([
+      db
+        .collection("projects")
+        .where("published", "==", true)
+        .orderBy("createdAt", "desc")
+        .get(),
+      db.collection("photography").where("published", "==", true).get(),
+      db.collection("films").where("published", "==", true).get(),
+    ]);
 
-    if (snap.empty) return DEFAULT_PROJECTS.filter((p) => p.published);
+    const baseProjects: Project[] = projSnap.empty
+      ? DEFAULT_PROJECTS.filter((p) => p.published)
+      : projSnap.docs.map((doc) => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...(data as Omit<Project, "id" | "createdAt" | "updatedAt">),
+            createdAt: serializeTimestamp(data.createdAt),
+            updatedAt: serializeTimestamp(data.updatedAt),
+          };
+        });
 
-    return snap.docs.map((doc) => {
-      const data = doc.data();
-      return {
-        id: doc.id,
-        ...(data as Omit<Project, "id" | "createdAt" | "updatedAt">),
-        createdAt: serializeTimestamp(data.createdAt),
-        updatedAt: serializeTimestamp(data.updatedAt),
-      };
-    });
+    const photoProjects: Project[] = photoSnap.docs
+      .filter((doc) => !doc.id.startsWith("demo-photo-"))
+      .map((doc) => {
+        const data = doc.data() as Omit<PhotoItem, "id" | "createdAt">;
+        const createdAt = serializeTimestamp(
+          (doc.data() as { createdAt?: unknown }).createdAt
+        );
+        return {
+          id: `photo-${doc.id}`,
+          title: data.title,
+          slug: `photo-${doc.id}`,
+          category: "Photography",
+          year: createdAt.slice(0, 4) || "2026",
+          shortDescription:
+            data.caption || `${data.category} photography by The Krishyn.`,
+          description:
+            data.caption || `${data.category} photography by The Krishyn.`,
+          coverImage: data.imageUrl,
+          gallery: [data.imageUrl],
+          technologies: [data.category, data.camera, data.lens, data.location].filter(
+            (v): v is string => Boolean(v)
+          ),
+          projectType: "Completed",
+          isDemo: false,
+          featured: Boolean(data.featured),
+          published: true,
+          createdAt,
+          updatedAt: createdAt,
+        };
+      });
+
+    const filmProjects: Project[] = filmSnap.docs
+      .filter((doc) => !doc.id.startsWith("demo-film-"))
+      .map((doc) => {
+        const data = doc.data() as Omit<FilmItem, "id" | "createdAt">;
+        const createdAt = serializeTimestamp(
+          (doc.data() as { createdAt?: unknown }).createdAt
+        );
+        return {
+          id: `film-${doc.id}`,
+          title: data.title,
+          slug: `film-${doc.id}`,
+          category: "Film",
+          year: data.year || createdAt.slice(0, 4) || "2026",
+          shortDescription: data.description,
+          description: data.description,
+          coverImage: data.thumbnail,
+          gallery: [data.thumbnail],
+          technologies: [data.category, data.role, data.duration].filter(
+            (v): v is string => Boolean(v)
+          ),
+          liveUrl: data.videoUrl,
+          projectType: "Completed",
+          isDemo: false,
+          featured: Boolean(data.featured),
+          published: true,
+          createdAt,
+          updatedAt: createdAt,
+        };
+      });
+
+    return [...photoProjects, ...filmProjects, ...baseProjects].sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt)
+    );
   } catch {
     return DEFAULT_PROJECTS.filter((p) => p.published);
   }
