@@ -67,7 +67,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     siteTitle: "THE KRISHYN — Beyond Code. Beyond Creativity.",
     siteDescription:
       "The Krishyn is an independent multidisciplinary digital creative studio founded by Suman Krishna, combining web & app development, AI solutions, brand design, photography, and cinematography.",
-    ogImage: "/images/og-cover.svg",
+    ogImage: "/images/og-cover.png",
     canonicalUrl: "https://thekrishyn.com",
   },
 };

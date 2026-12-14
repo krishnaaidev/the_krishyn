@@ -102,7 +102,31 @@ export function MediaUploader({
         const isImage = file.type.startsWith("image/");
         let uploadedUrl: string | null = null;
 
-        if (storage) {
+        // 1. Try Cloudinary unsigned upload if configured (free 25GB CDN for images & videos)
+        const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+        const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+        if (cloudName && uploadPreset) {
+          try {
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("upload_preset", uploadPreset);
+            formData.append("folder", `the-krishyn/${folder}`);
+            const resourceType = isImage ? "image" : "video";
+            const res = await fetch(
+              `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`,
+              { method: "POST", body: formData }
+            );
+            if (res.ok) {
+              const data = (await res.json()) as { secure_url?: string };
+              if (data.secure_url) uploadedUrl = data.secure_url;
+            }
+          } catch {
+            uploadedUrl = null;
+          }
+        }
+
+        // 2. Try Firebase Storage if enabled
+        if (!uploadedUrl && storage) {
           try {
             const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
             const storageRef = ref(storage, `${folder}/${safeName}`);

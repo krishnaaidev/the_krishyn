@@ -53,6 +53,29 @@ export async function sendEnquiryNotification(
       `,
     });
 
+    // Best-effort confirmation auto-reply to client
+    await resend.emails
+      .send({
+        from: fromEmail,
+        to: payload.email,
+        replyTo: payload.toEmail,
+        subject: "We received your project enquiry — THE KRISHYN",
+        html: `
+          <div style="font-family: Inter, Arial, sans-serif; background:#0B0B0D; color:#F5F3EF; padding:32px; border-radius:12px;">
+            <p style="color:#C5F467; font-size:12px; letter-spacing:2px; text-transform:uppercase; margin:0 0 8px;">THE KRISHYN.</p>
+            <h1 style="font-size:22px; margin:0 0 14px;">Thank you, ${escapeHtml(payload.name)}.</h1>
+            <p style="color:#8C8C94; line-height:1.6; margin:0 0 16px;">
+              We have received your enquiry for <strong style="color:#F5F3EF;">${escapeHtml(payload.service)}</strong> and will review it shortly.
+            </p>
+            <p style="color:#8C8C94; font-size:13px; margin:0;">
+              Beyond Code. Beyond Creativity.<br/>
+              <span style="color:#C5F467;">${escapeHtml(payload.toEmail)}</span>
+            </p>
+          </div>
+        `,
+      })
+      .catch(() => {});
+
     return { sent: true };
   } catch (err) {
     return {

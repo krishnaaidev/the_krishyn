@@ -239,14 +239,48 @@ async function ProjectCaseStudyContent({
             </div>
           )}
 
-          {project.outcome && (
-            <div className="rounded-3xl border border-[#0B0B0D]/10 bg-white p-8 sm:p-10">
-              <h2 className="font-display text-xl font-bold">Outcome</h2>
-              <p className="mt-3 text-base leading-relaxed text-[#0B0B0D]/80">
-                {project.outcome}
-              </p>
-            </div>
-          )}
+          {project.outcome && (() => {
+            const metricPairs = project.outcome
+              .split("•")
+              .map((part) => part.trim())
+              .filter((part) => part.includes(":"))
+              .map((part) => {
+                const idx = part.indexOf(":");
+                return {
+                  label: part.slice(0, idx).trim(),
+                  value: part.slice(idx + 1).trim().replace(/\.$/, ""),
+                };
+              });
+
+            return (
+              <div className="rounded-3xl border border-[#0B0B0D]/10 bg-white p-8 sm:p-10 space-y-6">
+                <h2 className="font-display text-xl font-bold">
+                  Outcome &amp; Impact
+                </h2>
+                {metricPairs.length >= 2 ? (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    {metricPairs.map((m) => (
+                      <div
+                        key={m.label}
+                        className="rounded-2xl border border-[#0B0B0D]/10 bg-[#F5F3EF] p-5"
+                      >
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#8C8C94]">
+                          {m.label}
+                        </p>
+                        <p className="mt-2 font-display text-2xl font-bold text-[#0B0B0D]">
+                          {m.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-base leading-relaxed text-[#0B0B0D]/80">
+                    {project.outcome}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </section>
 
