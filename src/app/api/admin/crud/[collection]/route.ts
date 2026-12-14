@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
-import { verifyAdminRequest } from "@/lib/firebase/auth-server";
+import { verifyAdminRequest, type VerifiedAdmin } from "@/lib/firebase/auth-server";
 import { getAdminDb } from "@/lib/firebase/admin";
+import { isAllowedOrigin } from "@/lib/security/origin";
+import { isValidDocId, sanitizeCrudPayload } from "@/lib/security/sanitize";
 
 const ALLOWED_COLLECTIONS = new Set([
   "projects",
@@ -34,10 +36,36 @@ function serializeDoc(doc: FirebaseFirestore.DocumentSnapshot) {
   return result;
 }
 
+async function logAdminAction(
+  db: FirebaseFirestore.Firestore,
+  admin: VerifiedAdmin,
+  action: "create" | "update" | "delete",
+  collection: string,
+  docId: string
+) {
+  try {
+    await db.collection("adminLogs").add({
+      actorUid: admin.uid,
+      actorEmail: admin.email || "",
+      actorRole: admin.role,
+      action,
+      collection,
+      docId,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  } catch {
+    // Non-blocking audit log
+  }
+}
+
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ collection: string }> }
 ) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
+  }
+
   const admin = await verifyAdminRequest(req);
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -72,6 +100,10 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ collection: string }> }
 ) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
+  }
+
   const admin = await verifyAdminRequest(req);
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -91,29 +123,37 @@ export async function POST(
   }
 
   try {
-    const body = await req.json();
-    const { id, ...payload } = body as Record<string, unknown>;
+    const body = (await req.json()) as Record<string, unknown>;
+    const { id, ...rawPayload } = body;
+    const sanitized = sanitizeCrudPayload(rawPayload);
 
     const record = {
-      ...payload,
+      ...sanitized,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
     };
 
-    if (collection === "siteSettings" || (typeof id === "string" && id.length > 0)) {
+    if (collection === "siteSettings" || isValidDocId(id)) {
       const docId = collection === "siteSettings" ? "main" : (id as string);
       await db.collection(collection).doc(docId).set(record, { merge: true });
+      await logAdminAction(db, admin, "create", collection, docId);
       revalidatePath("/", "layout");
       return NextResponse.json({ id: docId, success: true }, { status: 201 });
     }
 
     const ref = await db.collection(collection).add(record);
+    await logAdminAction(db, admin, "create", collection, ref.id);
     revalidatePath("/", "layout");
     return NextResponse.json({ id: ref.id, success: true }, { status: 201 });
-  } catch {
+  } catch (err) {
     return NextResponse.json(
-      { error: `Failed to create item in ${collection}.` },
-      { status: 500 }
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : `Failed to create item in ${collection}.`,
+      },
+      { status: 400 }
     );
   }
 }
@@ -122,6 +162,10 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ collection: string }> }
 ) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
+  }
+
   const admin = await verifyAdminRequest(req);
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -141,31 +185,39 @@ export async function PATCH(
   }
 
   try {
-    const body = await req.json();
-    const { id, ...updates } = body as Record<string, unknown>;
-    const docId = collection === "siteSettings" ? "main" : (id as string);
+    const body = (await req.json()) as Record<string, unknown>;
+    const { id, ...rawUpdates } = body;
+    const docId = collection === "siteSettings" ? "main" : id;
 
-    if (!docId) {
-      return NextResponse.json({ error: "Missing document id" }, { status: 400 });
+    if (!isValidDocId(docId)) {
+      return NextResponse.json({ error: "Invalid document id" }, { status: 400 });
     }
+
+    const sanitized = sanitizeCrudPayload(rawUpdates);
 
     await db
       .collection(collection)
       .doc(docId)
       .set(
         {
-          ...updates,
+          ...sanitized,
           updatedAt: FieldValue.serverTimestamp(),
         },
         { merge: true }
       );
 
+    await logAdminAction(db, admin, "update", collection, docId);
     revalidatePath("/", "layout");
     return NextResponse.json({ id: docId, success: true });
-  } catch {
+  } catch (err) {
     return NextResponse.json(
-      { error: `Failed to update item in ${collection}.` },
-      { status: 500 }
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : `Failed to update item in ${collection}.`,
+      },
+      { status: 400 }
     );
   }
 }
@@ -174,6 +226,10 @@ export async function DELETE(
   req: NextRequest,
   context: { params: Promise<{ collection: string }> }
 ) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
+  }
+
   const admin = await verifyAdminRequest(req);
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -195,11 +251,12 @@ export async function DELETE(
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
-    if (!id) {
-      return NextResponse.json({ error: "Missing document id" }, { status: 400 });
+    if (!isValidDocId(id)) {
+      return NextResponse.json({ error: "Invalid document id" }, { status: 400 });
     }
 
     await db.collection(collection).doc(id).delete();
+    await logAdminAction(db, admin, "delete", collection, id);
     revalidatePath("/", "layout");
     return NextResponse.json({ id, deleted: true });
   } catch {

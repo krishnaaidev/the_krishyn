@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase/admin";
+import { getClientIp, isAllowedOrigin } from "@/lib/security/origin";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 function sanitizePathKey(path: string): string {
   const clean = path.split("?")[0].trim() || "/";
@@ -12,6 +14,15 @@ function sanitizePathKey(path: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ ok: false }, { status: 403 });
+  }
+
+  const ip = getClientIp(req);
+  if (!checkRateLimit(`visit:${ip}`, 60, 60 * 1000)) {
+    return NextResponse.json({ ok: false }, { status: 429 });
+  }
+
   try {
     const body = (await req.json()) as {
       path?: string;

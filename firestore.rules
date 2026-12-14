@@ -177,6 +177,17 @@ service cloud.firestore {
     //   - visitors: number
     //   - updatedAt: timestamp
     //
+    // Collection: adminLogs
+    // Document ID: auto-generated (written exclusively via Admin SDK)
+    // Fields:
+    //   - actorUid: string (required)
+    //   - actorEmail: string (optional)
+    //   - actorRole: string (admin|super_admin)
+    //   - action: string (create|update|delete)
+    //   - collection: string (required)
+    //   - docId: string (required)
+    //   - createdAt: timestamp (required)
+    //
     // ===============================================================
 
     // ===============================================================
@@ -575,6 +586,11 @@ service cloud.firestore {
     }
 
     match /analytics/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /adminLogs/{logId} {
       allow read: if isAdmin();
       allow write: if false;
     }

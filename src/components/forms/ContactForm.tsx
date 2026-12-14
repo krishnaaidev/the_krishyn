@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, AlertCircle, Send, Loader2 } from "lucide-react";
 import { SERVICE_FORM_OPTIONS } from "@/config/site";
@@ -8,7 +8,30 @@ import { enquirySchema } from "@/lib/validations/enquiry";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (cb: () => void) => void;
+      execute: (
+        siteKey: string,
+        options: { action: string }
+      ) => Promise<string>;
+    };
+  }
+}
+
 export function ContactForm() {
+  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+
+  useEffect(() => {
+    if (!recaptchaSiteKey || typeof document === "undefined") return;
+    if (document.getElementById("recaptcha-v3-script")) return;
+    const script = document.createElement("script");
+    script.id = "recaptcha-v3-script";
+    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`;
+    script.async = true;
+    document.head.appendChild(script);
+  }, [recaptchaSiteKey]);
   const searchParams = useSearchParams();
   const initialService = searchParams.get("service");
   const matchedService = SERVICE_FORM_OPTIONS.find(
@@ -47,10 +70,22 @@ export function ContactForm() {
 
     setLoading(true);
     try {
+      let captchaToken: string | undefined;
+      if (recaptchaSiteKey && window.grecaptcha) {
+        captchaToken = await new Promise<string | undefined>((resolve) => {
+          window.grecaptcha?.ready(() => {
+            window.grecaptcha
+              ?.execute(recaptchaSiteKey, { action: "contact_enquiry" })
+              .then(resolve)
+              .catch(() => resolve(undefined));
+          });
+        });
+      }
+
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify({ ...parsed.data, captchaToken }),
       });
 
       const payload = await res.json();

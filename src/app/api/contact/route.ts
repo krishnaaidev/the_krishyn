@@ -1,32 +1,45 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import crypto from "crypto";
+import crypto from "node:crypto";
 import { enquirySchema } from "@/lib/validations/enquiry";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { getSiteSettings } from "@/lib/firebase/public-data";
 import { sendEnquiryNotification } from "@/lib/email/send-enquiry-notification";
+import { getClientIp, isAllowedOrigin } from "@/lib/security/origin";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { isSafeUrl, sanitizePlainText } from "@/lib/security/sanitize";
 
-// Simple in-memory rate limit & duplicate protection per server instance
-const ipRateMap = new Map<string, number[]>();
 const recentSubmissions = new Map<string, number>();
-
-const RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
-const DUPLICATE_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
+const DUPLICATE_WINDOW_MS = 5 * 60 * 1000;
+
+async function verifyRecaptchaToken(token?: string): Promise<boolean> {
+  const secret = process.env.RECAPTCHA_SECRET_KEY;
+  if (!secret) return true; // Skip only when server secret is not configured
+  if (!token) return false;
+
+  try {
+    const res = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret, response: token }),
+    });
+    const data = (await res.json()) as { success?: boolean; score?: number };
+    return Boolean(data.success && (data.score ?? 1) >= 0.4);
+  } catch {
+    return false;
+  }
+}
 
 export async function POST(req: NextRequest) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
+  }
+
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip") ||
-      "unknown";
-
-    const now = Date.now();
-    const timestamps = (ipRateMap.get(ip) || []).filter(
-      (ts) => now - ts < RATE_WINDOW_MS
-    );
-
-    if (timestamps.length >= MAX_REQUESTS_PER_WINDOW) {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(`contact:${ip}`, MAX_REQUESTS_PER_WINDOW, RATE_WINDOW_MS)) {
       return NextResponse.json(
         {
           error:
@@ -36,9 +49,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const parsed = enquirySchema.safeParse(body);
+    const body = (await req.json()) as Record<string, unknown>;
+    const recaptchaOk = await verifyRecaptchaToken(
+      typeof body.captchaToken === "string" ? body.captchaToken : undefined
+    );
+    if (!recaptchaOk) {
+      return NextResponse.json(
+        { error: "CAPTCHA verification failed. Please try again." },
+        { status: 400 }
+      );
+    }
 
+    const parsed = enquirySchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -52,16 +74,29 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
-
-    // Honeypot triggered -> silently accept without storing or emailing
     if (data.website && data.website.length > 0) {
       return NextResponse.json({ success: true, id: "filtered" });
     }
 
-    // Duplicate submission check
+    if (data.referenceUrl && !isSafeUrl(data.referenceUrl)) {
+      return NextResponse.json(
+        { error: "Invalid reference URL protocol." },
+        { status: 400 }
+      );
+    }
+
+    const cleanName = sanitizePlainText(data.name, 120);
+    const cleanEmail = data.email.trim().toLowerCase();
+    const cleanCompany = sanitizePlainText(data.company || "", 120);
+    const cleanBudget = sanitizePlainText(data.budget || "", 80);
+    const cleanTimeline = sanitizePlainText(data.timeline || "", 80);
+    const cleanDescription = sanitizePlainText(data.description, 4000);
+    const cleanRef = data.referenceUrl?.trim() || "";
+
+    const now = Date.now();
     const fingerprint = crypto
       .createHash("sha256")
-      .update(`${data.email.toLowerCase()}|${data.service}|${data.description}`)
+      .update(`${cleanEmail}|${data.service}|${cleanDescription}`)
       .digest("hex");
 
     const lastSeen = recentSubmissions.get(fingerprint);
@@ -74,9 +109,6 @@ export async function POST(req: NextRequest) {
         { status: 409 }
       );
     }
-
-    timestamps.push(now);
-    ipRateMap.set(ip, timestamps);
     recentSubmissions.set(fingerprint, now);
 
     const db = getAdminDb();
@@ -88,14 +120,14 @@ export async function POST(req: NextRequest) {
 
     if (db) {
       const docRef = await db.collection("enquiries").add({
-        name: data.name,
-        email: data.email,
-        company: data.company || "",
+        name: cleanName,
+        email: cleanEmail,
+        company: cleanCompany,
         service: data.service,
-        budget: data.budget || "",
-        timeline: data.timeline || "",
-        description: data.description,
-        referenceUrl: data.referenceUrl || "",
+        budget: cleanBudget,
+        timeline: cleanTimeline,
+        description: cleanDescription,
+        referenceUrl: cleanRef,
         status: "pending",
         createdAt: FieldValue.serverTimestamp(),
       });
@@ -104,14 +136,14 @@ export async function POST(req: NextRequest) {
 
     await sendEnquiryNotification({
       id: enquiryId,
-      name: data.name,
-      email: data.email,
-      company: data.company,
+      name: cleanName,
+      email: cleanEmail,
+      company: cleanCompany,
       service: data.service,
-      budget: data.budget,
-      timeline: data.timeline,
-      description: data.description,
-      referenceUrl: data.referenceUrl,
+      budget: cleanBudget,
+      timeline: cleanTimeline,
+      description: cleanDescription,
+      referenceUrl: cleanRef,
       toEmail: agencyEmail,
     });
 
