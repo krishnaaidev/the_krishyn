@@ -1,13 +1,20 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
 
 export function VisitTracker() {
   const pathname = usePathname();
 
-  useEffect(() => {
+  const trackVisit = useCallback(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
+
+    try {
+      const consent = localStorage.getItem("krishyn_cookie_consent");
+      if (consent === "essential") return;
+    } catch {
+      // Ignore
+    }
 
     let isNewSession = false;
     try {
@@ -16,7 +23,7 @@ export function VisitTracker() {
         isNewSession = true;
       }
     } catch {
-      // Ignore storage access errors
+      // Ignore
     }
 
     fetch("/api/analytics/visit", {
@@ -26,6 +33,13 @@ export function VisitTracker() {
       keepalive: true,
     }).catch(() => {});
   }, [pathname]);
+
+  useEffect(() => {
+    trackVisit();
+    window.addEventListener("krishyn-consent-updated", trackVisit);
+    return () =>
+      window.removeEventListener("krishyn-consent-updated", trackVisit);
+  }, [trackVisit]);
 
   return null;
 }

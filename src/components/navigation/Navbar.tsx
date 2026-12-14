@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { SiteSearch } from "@/components/navigation/SiteSearch";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -56,6 +58,12 @@ export function Navbar() {
           : "bg-transparent border-b border-transparent"
       )}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[120] focus:rounded-full focus:bg-[#C5F467] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#0B0B0D]"
+      >
+        Skip to main content
+      </a>
       <nav
         aria-label="Primary Navigation"
         className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8"
@@ -96,8 +104,10 @@ export function Navbar() {
           })}
         </ul>
 
-        {/* Desktop CTA */}
-        <div className="hidden lg:flex items-center gap-3">
+        {/* Desktop CTA & Tools */}
+        <div className="hidden lg:flex items-center gap-2.5">
+          <SiteSearch />
+          <ThemeToggle />
           <Link
             href="/contact"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#C5F467] px-5 py-2.5 text-xs font-semibold tracking-wide text-[#0B0B0D] transition-all hover:bg-[#d4fa82]"
@@ -107,17 +117,21 @@ export function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-navigation"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-[#F5F3EF] transition-colors hover:border-[#C5F467] hover:text-[#C5F467] lg:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <SiteSearch />
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-[#F5F3EF] transition-colors hover:border-[#C5F467] hover:text-[#C5F467]"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Drawer */}

@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Mail, ArrowUpRight } from "lucide-react";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { FaqSection } from "@/components/home/FaqSection";
 import {
   getPublishedServices,
   getSiteSettings,
@@ -45,13 +47,16 @@ export default async function ContactPage() {
                 <h2 className="font-display text-xl font-bold">
                   Direct Contact
                 </h2>
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="inline-flex items-center gap-2.5 text-sm font-medium text-[#0B0B0D] hover:underline"
-                >
-                  <Mail className="h-4 w-4" />
-                  {settings.contactEmail}
-                </a>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <a
+                    href={`mailto:${settings.contactEmail}`}
+                    className="inline-flex items-center gap-2.5 text-sm font-medium text-[#0B0B0D] hover:underline"
+                  >
+                    <Mail className="h-4 w-4" />
+                    {settings.contactEmail}
+                  </a>
+                  <CopyButton value={settings.contactEmail} label="Copy" />
+                </div>
                 <div className="pt-4 border-t border-[#0B0B0D]/10 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-widest text-[#8C8C94]">
                     Social Channels
@@ -81,7 +86,7 @@ export default async function ContactPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-8 space-y-12">
               <Suspense
                 fallback={
                   <div className="h-96 rounded-3xl border border-[#0B0B0D]/10 bg-white p-8 animate-pulse" />
@@ -89,6 +94,7 @@ export default async function ContactPage() {
               >
                 <ContactForm />
               </Suspense>
+              <FaqSection />
             </div>
           </div>
         </div>

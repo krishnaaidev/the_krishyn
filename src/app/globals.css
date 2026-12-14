@@ -77,3 +77,33 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #8c8c94;
 }
+
+/* Light reading mode override when toggled by user */
+html[data-theme="light"] body {
+  background-color: #f5f3ef;
+  color: #0b0b0d;
+}
+
+/* Print stylesheet */
+@media print {
+  header,
+  footer,
+  canvas,
+  [data-no-print="true"] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  a {
+    text-decoration: underline !important;
+    color: #000000 !important;
+  }
+}

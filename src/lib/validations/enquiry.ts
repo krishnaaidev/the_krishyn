@@ -44,6 +44,12 @@ export const enquirySchema = z.object({
     .url("Please enter a valid URL (including https://).")
     .optional()
     .or(z.literal("")),
+  consent: z.literal(true, {
+    message: "Please agree to the Privacy Policy before submitting.",
+  }),
+  utmSource: z.string().trim().max(120).optional().or(z.literal("")),
+  utmMedium: z.string().trim().max(120).optional().or(z.literal("")),
+  utmCampaign: z.string().trim().max(120).optional().or(z.literal("")),
   // Honeypot field for spam prevention
   website: z.string().max(0).optional().or(z.literal("")),
 });

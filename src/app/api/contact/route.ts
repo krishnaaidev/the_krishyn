@@ -128,6 +128,9 @@ export async function POST(req: NextRequest) {
         timeline: cleanTimeline,
         description: cleanDescription,
         referenceUrl: cleanRef,
+        utmSource: sanitizePlainText(data.utmSource || "", 120),
+        utmMedium: sanitizePlainText(data.utmMedium || "", 120),
+        utmCampaign: sanitizePlainText(data.utmCampaign || "", 120),
         status: "pending",
         createdAt: FieldValue.serverTimestamp(),
       });

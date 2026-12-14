@@ -175,10 +175,24 @@ export function Footer({
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-8 text-xs text-[#8C8C94] sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#8C8C94] md:flex-row md:items-center">
           <p>
             &copy; 2026 {settings.agencyName}. All rights reserved.
           </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/privacy-policy" className="hover:text-[#C5F467]">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-[#C5F467]">
+              Terms
+            </Link>
+            <Link href="/cookie-policy" className="hover:text-[#C5F467]">
+              Cookie Policy
+            </Link>
+            <Link href="/refund-policy" className="hover:text-[#C5F467]">
+              Refund Policy
+            </Link>
+          </div>
           <p>
             Built with creativity by{" "}
             <span className="text-[#F5F3EF]">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, AlertCircle, Send, Loader2 } from "lucide-react";
 import { SERVICE_FORM_OPTIONS } from "@/config/site";
@@ -47,6 +48,10 @@ export function ContactForm() {
     timeline: "",
     description: "",
     referenceUrl: "",
+    consent: false,
+    utmSource: searchParams.get("utm_source") || "",
+    utmMedium: searchParams.get("utm_medium") || "",
+    utmCampaign: searchParams.get("utm_campaign") || "",
     website: "", // honeypot
   });
 
@@ -107,6 +112,10 @@ export function ContactForm() {
         timeline: "",
         description: "",
         referenceUrl: "",
+        consent: false,
+        utmSource: searchParams.get("utm_source") || "",
+        utmMedium: searchParams.get("utm_medium") || "",
+        utmCampaign: searchParams.get("utm_campaign") || "",
         website: "",
       });
     } catch {
@@ -305,6 +314,24 @@ export function ContactForm() {
           onChange={(e) => setForm({ ...form, description: e.target.value })}
         />
       </div>
+
+      <label className="flex items-start gap-3 text-xs leading-relaxed text-[#0B0B0D]/80 cursor-pointer">
+        <input
+          type="checkbox"
+          required
+          checked={form.consent}
+          onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+          className="mt-0.5 h-4 w-4 rounded border-[#0B0B0D]/25 accent-[#0B0B0D]"
+        />
+        <span>
+          I agree to the{" "}
+          <Link href="/privacy-policy" className="font-semibold underline">
+            Privacy Policy
+          </Link>{" "}
+          and consent to The Krishyn storing only the necessary details above to
+          respond to my enquiry.
+        </span>
+      </label>
 
       <div className="pt-2">
         <Button
