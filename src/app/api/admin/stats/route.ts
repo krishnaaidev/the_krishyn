@@ -17,12 +17,13 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const [projectsSnap, enquiriesSnap, photosSnap, filmsSnap] =
+    const [projectsSnap, enquiriesSnap, photosSnap, filmsSnap, blogsSnap] =
       await Promise.all([
         db.collection("projects").get(),
         db.collection("enquiries").get(),
         db.collection("photography").get(),
         db.collection("films").get(),
+        db.collection("blogs").get(),
       ]);
 
     const publishedProjects = projectsSnap.docs.filter(
@@ -34,6 +35,9 @@ export async function GET(req: NextRequest) {
     const publishedFilms = filmsSnap.docs.filter(
       (d) => d.data().published === true
     ).length;
+    const publishedBlogs = blogsSnap.docs.filter(
+      (d) => d.data().published === true
+    ).length;
 
     return NextResponse.json({
       totalProjects: projectsSnap.size,
@@ -42,6 +46,8 @@ export async function GET(req: NextRequest) {
       pendingEnquiries,
       totalPhotos: photosSnap.size,
       publishedFilms,
+      totalBlogs: blogsSnap.size,
+      publishedBlogs,
     });
   } catch {
     return NextResponse.json(

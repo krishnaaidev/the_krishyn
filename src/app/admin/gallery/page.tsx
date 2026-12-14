@@ -8,7 +8,7 @@ import { MediaUploader } from "@/components/admin/MediaUploader";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { Badge } from "@/components/ui/Badge";
-import { Plus, Trash2, Eye, EyeOff } from "lucide-react";
+import { Plus, Trash2, Eye, EyeOff, Edit3 } from "lucide-react";
 import type { PhotoCategory, PhotoItem } from "@/types";
 
 const CATEGORIES: PhotoCategory[] = [
@@ -23,6 +23,7 @@ const CATEGORIES: PhotoCategory[] = [
 export default function AdminGalleryPage() {
   const { authFetch } = useAdminAuth();
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [category, setCategory] = useState<PhotoCategory>("Street");
@@ -66,25 +67,32 @@ export default function AdminGalleryPage() {
     if (!imageUrl) return;
     setSaving(true);
     try {
+      const payload = {
+        title: title || "Untitled Frame",
+        imageUrl,
+        thumbnailUrl: imageUrl,
+        category,
+        caption,
+        camera,
+        lens,
+        location,
+        featured: false,
+        published: true,
+        sortOrder,
+      };
       await authFetch("/api/admin/crud/photography", {
-        method: "POST",
-        body: JSON.stringify({
-          title: title || "Untitled Frame",
-          imageUrl,
-          thumbnailUrl: imageUrl,
-          category,
-          caption,
-          camera,
-          lens,
-          location,
-          featured: false,
-          published: true,
-          sortOrder,
-        }),
+        method: editingId ? "PATCH" : "POST",
+        body: JSON.stringify(
+          editingId ? { id: editingId, ...payload } : payload
+        ),
       });
+      setEditingId(null);
       setTitle("");
       setImageUrl("");
       setCaption("");
+      setCamera("");
+      setLens("");
+      setLocation("");
       await load();
     } finally {
       setSaving(false);
@@ -140,9 +148,28 @@ export default function AdminGalleryPage() {
           onSubmit={handleCreate}
           className="lg:col-span-4 space-y-4 rounded-2xl border border-current/10 bg-[#171719]/60 p-6"
         >
-          <h2 className="font-display text-lg font-semibold">
-            Upload / Add Photograph
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold">
+              {editingId ? "Edit Photograph" : "Upload / Add Photograph"}
+            </h2>
+            {editingId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingId(null);
+                  setTitle("");
+                  setImageUrl("");
+                  setCaption("");
+                  setCamera("");
+                  setLens("");
+                  setLocation("");
+                }}
+                className="text-xs text-[#8C8C94] hover:text-[#F5F3EF]"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
           <Input
             placeholder="Title *"
             required
@@ -203,7 +230,7 @@ export default function AdminGalleryPage() {
           </div>
           <Button type="submit" disabled={saving} className="w-full">
             <Plus className="h-4 w-4" />
-            Save Photograph
+            {editingId ? "Update Photograph" : "Save Photograph"}
           </Button>
         </form>
 
@@ -244,6 +271,25 @@ export default function AdminGalleryPage() {
                     />
                   </div>
                   <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditingId(photo.id);
+                        setTitle(photo.title);
+                        setImageUrl(photo.imageUrl);
+                        setCategory(photo.category);
+                        setCaption(photo.caption || "");
+                        setCamera(photo.camera || "");
+                        setLens(photo.lens || "");
+                        setLocation(photo.location || "");
+                        setSortOrder(photo.sortOrder || 1);
+                      }}
+                      aria-label="Edit photograph"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"

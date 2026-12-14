@@ -8,6 +8,7 @@ import {
 } from "@/config/site";
 import { getAdminDb } from "@/lib/firebase/admin";
 import type {
+  BlogPost,
   FilmItem,
   PhotoItem,
   Project,
@@ -33,7 +34,17 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     const snap = await db.collection("siteSettings").doc("main").get();
     if (!snap.exists) return DEFAULT_SITE_SETTINGS;
-    const data = snap.data() as Partial<SiteSettings>;
+    const raw = snap.data() as Record<string, unknown>;
+    const {
+      createdAt: _c,
+      updatedAt: _u,
+      ...data
+    } = raw as Partial<SiteSettings> & {
+      createdAt?: unknown;
+      updatedAt?: unknown;
+    };
+    void _c;
+    void _u;
     return {
       ...DEFAULT_SITE_SETTINGS,
       ...data,
@@ -82,10 +93,18 @@ export async function getPublishedServices(): Promise<ServiceItem[]> {
       );
     }
 
-    return snap.docs.map((doc) => ({
-      id: doc.id,
-      ...(doc.data() as Omit<ServiceItem, "id">),
-    }));
+    return snap.docs.map((doc) => {
+      const { createdAt: _c, updatedAt: _u, ...rest } = doc.data() as Record<
+        string,
+        unknown
+      >;
+      void _c;
+      void _u;
+      return {
+        id: doc.id,
+        ...(rest as Omit<ServiceItem, "id">),
+      };
+    });
   } catch {
     return DEFAULT_SERVICES.filter((s) => s.published).sort(
       (a, b) => a.sortOrder - b.sortOrder
@@ -159,9 +178,11 @@ export async function getPublishedPhotos(): Promise<PhotoItem[]> {
 
     return snap.docs.map((doc) => {
       const data = doc.data();
+      const { updatedAt: _u, ...rest } = data as Record<string, unknown>;
+      void _u;
       return {
         id: doc.id,
-        ...(data as Omit<PhotoItem, "id" | "createdAt">),
+        ...(rest as Omit<PhotoItem, "id" | "createdAt">),
         createdAt: serializeTimestamp(data.createdAt),
       };
     });
@@ -189,13 +210,50 @@ export async function getPublishedFilms(): Promise<FilmItem[]> {
 
     return snap.docs.map((doc) => {
       const data = doc.data();
+      const { updatedAt: _u, ...rest } = data as Record<string, unknown>;
+      void _u;
       return {
         id: doc.id,
-        ...(data as Omit<FilmItem, "id" | "createdAt">),
+        ...(rest as Omit<FilmItem, "id" | "createdAt">),
         createdAt: serializeTimestamp(data.createdAt),
       };
     });
   } catch {
     return DEFAULT_FILMS.filter((f) => f.published);
   }
+}
+
+export async function getPublishedBlogs(): Promise<BlogPost[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = getAdminDb();
+  if (!db) return [];
+
+  try {
+    const snap = await db
+      .collection("blogs")
+      .where("published", "==", true)
+      .get();
+
+    if (snap.empty) return [];
+
+    return snap.docs
+      .map((doc) => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...(data as Omit<BlogPost, "id" | "createdAt" | "updatedAt">),
+          createdAt: serializeTimestamp(data.createdAt),
+          updatedAt: serializeTimestamp(data.updatedAt),
+        };
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  } catch {
+    return [];
+  }
+}
+
+export async function getBlogBySlug(slug: string): Promise<BlogPost | null> {
+  const blogs = await getPublishedBlogs();
+  return blogs.find((b) => b.slug === slug) ?? null;
 }

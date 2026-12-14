@@ -74,6 +74,7 @@ export function Footer({
                 { label: "Work", href: "/work" },
                 { label: "Photography", href: "/photography" },
                 { label: "Films", href: "/films" },
+                { label: "Blog", href: "/blog" },
                 { label: "Playground", href: "/playground" },
                 { label: "Contact", href: "/contact" },
               ].map((link) => (

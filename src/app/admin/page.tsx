@@ -9,6 +9,7 @@ import {
   Inbox,
   Image as ImageIcon,
   Film,
+  FileText,
   ArrowUpRight,
   Loader2,
 } from "lucide-react";
@@ -20,6 +21,8 @@ interface DashboardStats {
   pendingEnquiries: number;
   totalPhotos: number;
   publishedFilms: number;
+  totalBlogs: number;
+  publishedBlogs: number;
 }
 
 export default function AdminOverviewPage() {
@@ -71,6 +74,13 @@ export default function AdminOverviewPage() {
       icon: Film,
       href: "/admin/films",
     },
+    {
+      label: "Blog Articles",
+      value: stats?.totalBlogs ?? 0,
+      sub: `${stats?.publishedBlogs ?? 0} published`,
+      icon: FileText,
+      href: "/admin/blog",
+    },
   ];
 
   return (
@@ -115,6 +125,7 @@ export default function AdminOverviewPage() {
             <div className="flex flex-wrap gap-3">
               {[
                 { label: "New Project", href: "/admin/projects" },
+                { label: "Write Blog Post", href: "/admin/blog" },
                 { label: "Upload Photos", href: "/admin/gallery" },
                 { label: "Add Film", href: "/admin/films" },
                 { label: "Review Enquiries", href: "/admin/enquiries" },

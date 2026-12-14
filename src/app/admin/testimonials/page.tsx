@@ -6,12 +6,13 @@ import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Badge } from "@/components/ui/Badge";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Edit3 } from "lucide-react";
 import type { Testimonial } from "@/types";
 
 export default function AdminTestimonialsPage() {
   const { authFetch } = useAdminAuth();
   const [items, setItems] = useState<Testimonial[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [role, setRole] = useState("");
   const [company, setCompany] = useState("");
@@ -40,17 +41,19 @@ export default function AdminTestimonialsPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    const payload = {
+      clientName,
+      role,
+      company,
+      message,
+      photo: "",
+      published,
+    };
     await authFetch("/api/admin/crud/testimonials", {
-      method: "POST",
-      body: JSON.stringify({
-        clientName,
-        role,
-        company,
-        message,
-        photo: "",
-        published,
-      }),
+      method: editingId ? "PATCH" : "POST",
+      body: JSON.stringify(editingId ? { id: editingId, ...payload } : payload),
     });
+    setEditingId(null);
     setClientName("");
     setRole("");
     setCompany("");
@@ -68,9 +71,26 @@ export default function AdminTestimonialsPage() {
           onSubmit={handleCreate}
           className="lg:col-span-5 space-y-4 rounded-2xl border border-current/10 bg-[#171719]/60 p-6"
         >
-          <h2 className="font-display text-lg font-semibold">
-            Add Testimonial
-          </h2>
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold">
+              {editingId ? "Edit Testimonial" : "Add Testimonial"}
+            </h2>
+            {editingId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingId(null);
+                  setClientName("");
+                  setRole("");
+                  setCompany("");
+                  setMessage("");
+                }}
+                className="text-xs text-[#8C8C94] hover:text-[#F5F3EF]"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
           <Input
             placeholder="Client Name *"
             required
@@ -105,7 +125,7 @@ export default function AdminTestimonialsPage() {
           </label>
           <Button type="submit" className="w-full">
             <Plus className="h-4 w-4" />
-            Save Testimonial
+            {editingId ? "Update Testimonial" : "Save Testimonial"}
           </Button>
         </form>
 
@@ -134,20 +154,37 @@ export default function AdminTestimonialsPage() {
                   </p>
                   <p className="text-sm text-[#F5F3EF]/80">&ldquo;{t.message}&rdquo;</p>
                 </div>
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  onClick={async () => {
-                    if (!window.confirm("Delete this testimonial?")) return;
-                    await authFetch(`/api/admin/crud/testimonials?id=${t.id}`, {
-                      method: "DELETE",
-                    });
-                    await load();
-                  }}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditingId(t.id);
+                      setClientName(t.clientName);
+                      setRole(t.role);
+                      setCompany(t.company || "");
+                      setMessage(t.message);
+                      setPublished(Boolean(t.published));
+                    }}
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="danger"
+                    size="sm"
+                    onClick={async () => {
+                      if (!window.confirm("Delete this testimonial?")) return;
+                      await authFetch(`/api/admin/crud/testimonials?id=${t.id}`, {
+                        method: "DELETE",
+                      });
+                      await load();
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
               </div>
             ))
           )}

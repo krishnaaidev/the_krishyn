@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import {
+  getPublishedBlogs,
   getPublishedProjects,
   getPublishedServices,
 } from "@/lib/firebase/public-data";
@@ -15,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/work",
     "/photography",
     "/films",
+    "/blog",
     "/playground",
     "/contact",
   ].map((route) => ({
@@ -24,9 +26,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === "" ? 1 : 0.8,
   }));
 
-  const [services, projects] = await Promise.all([
+  const [services, projects, blogs] = await Promise.all([
     getPublishedServices(),
     getPublishedProjects(),
+    getPublishedBlogs(),
   ]);
 
   const serviceRoutes = services.map((s) => ({
@@ -43,5 +46,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...projectRoutes];
+  const blogRoutes = blogs.map((b) => ({
+    url: `${baseUrl}/blog/${b.slug}`,
+    lastModified: new Date(b.updatedAt || b.createdAt),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...serviceRoutes, ...projectRoutes, ...blogRoutes];
 }

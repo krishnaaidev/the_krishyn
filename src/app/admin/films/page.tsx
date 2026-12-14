@@ -7,7 +7,7 @@ import { MediaUploader } from "@/components/admin/MediaUploader";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { Badge } from "@/components/ui/Badge";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Edit3 } from "lucide-react";
 import type { FilmCategory, FilmItem } from "@/types";
 
 const FILM_CATS: FilmCategory[] = [
@@ -21,6 +21,7 @@ const FILM_CATS: FilmCategory[] = [
 export default function AdminFilmsPage() {
   const { authFetch } = useAdminAuth();
   const [films, setFilms] = useState<FilmItem[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [thumbnail, setThumbnail] = useState("/images/film-1.svg");
@@ -53,24 +54,29 @@ export default function AdminFilmsPage() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    const payload = {
+      title,
+      description,
+      thumbnail,
+      videoUrl,
+      category,
+      duration,
+      year,
+      role,
+      featured,
+      published: true,
+    };
     await authFetch("/api/admin/crud/films", {
-      method: "POST",
-      body: JSON.stringify({
-        title,
-        description,
-        thumbnail,
-        videoUrl,
-        category,
-        duration,
-        year,
-        role,
-        featured,
-        published: true,
-      }),
+      method: editingId ? "PATCH" : "POST",
+      body: JSON.stringify(editingId ? { id: editingId, ...payload } : payload),
     });
+    setEditingId(null);
     setTitle("");
     setDescription("");
     setVideoUrl("");
+    setDuration("");
+    setRole("");
+    setFeatured(false);
     await load();
   };
 
@@ -84,7 +90,28 @@ export default function AdminFilmsPage() {
           onSubmit={handleCreate}
           className="lg:col-span-5 space-y-4 rounded-2xl border border-current/10 bg-[#171719]/60 p-6"
         >
-          <h2 className="font-display text-lg font-semibold">Add Film</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-semibold">
+              {editingId ? "Edit Film" : "Add Film"}
+            </h2>
+            {editingId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingId(null);
+                  setTitle("");
+                  setDescription("");
+                  setVideoUrl("");
+                  setDuration("");
+                  setRole("");
+                  setFeatured(false);
+                }}
+                className="text-xs text-[#8C8C94] hover:text-[#F5F3EF]"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
           <Input
             placeholder="Film Title *"
             required
@@ -161,7 +188,7 @@ export default function AdminFilmsPage() {
           </label>
           <Button type="submit" className="w-full">
             <Plus className="h-4 w-4" />
-            Save Film
+            {editingId ? "Update Film" : "Save Film"}
           </Button>
         </form>
 
@@ -182,20 +209,41 @@ export default function AdminFilmsPage() {
                   {f.duration || "—"} &bull; {f.year || "—"}
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                onClick={async () => {
-                  if (!window.confirm("Delete this film?")) return;
-                  await authFetch(`/api/admin/crud/films?id=${f.id}`, {
-                    method: "DELETE",
-                  });
-                  await load();
-                }}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEditingId(f.id);
+                    setTitle(f.title);
+                    setDescription(f.description);
+                    setThumbnail(f.thumbnail);
+                    setVideoUrl(f.videoUrl);
+                    setCategory(f.category);
+                    setDuration(f.duration || "");
+                    setYear(f.year || "2026");
+                    setRole(f.role || "");
+                    setFeatured(Boolean(f.featured));
+                  }}
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={async () => {
+                    if (!window.confirm("Delete this film?")) return;
+                    await authFetch(`/api/admin/crud/films?id=${f.id}`, {
+                      method: "DELETE",
+                    });
+                    await load();
+                  }}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </div>
           ))}
         </div>

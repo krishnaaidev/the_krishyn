@@ -94,6 +94,23 @@ service cloud.firestore {
     //   - photo: string (optional, valid URL or relative path, max 2048)
     //   - published: bool (required)
     //
+    // Collection: blogs
+    // Document ID: auto-generated or slug
+    // Fields:
+    //   - id: string (optional, max 128)
+    //   - title: string (required, 1..200)
+    //   - slug: string (required, 1..200)
+    //   - excerpt: string (required, 1..600)
+    //   - content: string (required, 1..50000)
+    //   - coverImage: string (optional, valid URL or relative path or empty, max 2048)
+    //   - category: string (required, 1..100)
+    //   - tags: list<string> (optional, max 30)
+    //   - author: string (optional, max 150)
+    //   - featured: bool (optional)
+    //   - published: bool (required)
+    //   - createdAt: timestamp or ISO string (required, immutable on update)
+    //   - updatedAt: timestamp or ISO string (required)
+    //
     // Collection: siteSettings
     // Document ID: singleton (e.g. "main" or "default")
     // Fields:
@@ -343,6 +360,31 @@ service cloud.firestore {
         data.published is bool;
     }
 
+    function isValidBlog(data) {
+      return hasRequiredFields([
+          'title', 'slug', 'excerpt', 'content', 'category',
+          'published', 'createdAt', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id', 'title', 'slug', 'excerpt', 'content', 'coverImage',
+          'category', 'tags', 'author', 'featured', 'published',
+          'createdAt', 'updatedAt'
+        ]) &&
+        validOptionalString('id', 1, 128) &&
+        validString(data.title, 1, 200) &&
+        validString(data.slug, 1, 200) &&
+        validString(data.excerpt, 1, 600) &&
+        validString(data.content, 1, 50000) &&
+        isValidOptionalUrl('coverImage') &&
+        validString(data.category, 1, 100) &&
+        isValidOptionalList('tags', 30) &&
+        validOptionalString('author', 0, 150) &&
+        (!('featured' in data) || data.featured is bool) &&
+        data.published is bool &&
+        isValidTimestampOrDateString(data.createdAt) &&
+        isValidTimestampOrDateString(data.updatedAt);
+    }
+
     function isValidSiteSettings(data) {
       return hasRequiredFields([
           'agencyName', 'tagline', 'contactEmail', 'socialLinks',
@@ -435,6 +477,15 @@ service cloud.firestore {
       allow get, list: if resource.data.published == true || isAdmin();
       allow create: if isAdmin() && isValidTestimonial(request.resource.data);
       allow update: if isAdmin() && isValidTestimonial(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /blogs/{blogId} {
+      allow get, list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() && isValidBlog(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidBlog(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
       allow delete: if isAdmin();
     }
 
