@@ -10,9 +10,9 @@ import type {
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   agencyName: "THE KRISHYN",
   tagline: "Beyond Code. Beyond Creativity.",
-  contactEmail: "hello@thekrishyn.com",
+  contactEmail: "thekrishyn@gmail.com",
   socialLinks: {
-    email: "hello@thekrishyn.com",
+    email: "thekrishyn@gmail.com",
     instagram: "https://instagram.com/the_krishyn",
     founderInstagram: "https://instagram.com/krishna.ai.dev",
     photographyInstagram: "https://instagram.com/bruh.vision",
