@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    const today = new Date().toISOString().slice(0, 10);
     const [
       projectsSnap,
       enquiriesSnap,
@@ -24,6 +25,8 @@ export async function GET(req: NextRequest) {
       filmsSnap,
       blogsSnap,
       designsSnap,
+      analyticsSummarySnap,
+      analyticsDailySnap,
     ] = await Promise.all([
       db.collection("projects").get(),
       db.collection("enquiries").get(),
@@ -31,6 +34,8 @@ export async function GET(req: NextRequest) {
       db.collection("films").get(),
       db.collection("blogs").get(),
       db.collection("designs").get(),
+      db.collection("analytics").doc("summary").get(),
+      db.collection("analytics").doc(`daily_${today}`).get(),
     ]);
 
     const publishedProjects = projectsSnap.docs.filter(
@@ -46,6 +51,17 @@ export async function GET(req: NextRequest) {
       (d) => d.data().published === true
     ).length;
 
+    const summaryData = analyticsSummarySnap.data() || {};
+    const dailyData = analyticsDailySnap.data() || {};
+    const pagesMap = (summaryData.pages as Record<string, number>) || {};
+    const topPages = Object.entries(pagesMap)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([page, views]) => ({
+        page: page === "home" ? "/" : `/${page.replace(/_/g, "/")}`,
+        views,
+      }));
+
     return NextResponse.json({
       totalProjects: projectsSnap.size,
       publishedProjects,
@@ -56,6 +72,11 @@ export async function GET(req: NextRequest) {
       totalBlogs: blogsSnap.size,
       publishedBlogs,
       totalDesigns: designsSnap.size,
+      uniqueVisitors: (summaryData.uniqueVisitors as number) || 0,
+      totalPageViews: (summaryData.totalPageViews as number) || 0,
+      todayViews: (dailyData.views as number) || 0,
+      todayVisitors: (dailyData.visitors as number) || 0,
+      topPages,
     });
   } catch {
     return NextResponse.json(

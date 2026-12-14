@@ -10,6 +10,9 @@ import {
   Image as ImageIcon,
   Film,
   FileText,
+  Users,
+  Eye,
+  TrendingUp,
   ArrowUpRight,
   Loader2,
 } from "lucide-react";
@@ -23,6 +26,11 @@ interface DashboardStats {
   publishedFilms: number;
   totalBlogs: number;
   publishedBlogs: number;
+  uniqueVisitors: number;
+  totalPageViews: number;
+  todayViews: number;
+  todayVisitors: number;
+  topPages: { page: string; views: number }[];
 }
 
 export default function AdminOverviewPage() {
@@ -95,6 +103,85 @@ export default function AdminOverviewPage() {
         </div>
       ) : (
         <div className="space-y-10">
+          {/* Live Visitor Analytics */}
+          <div className="space-y-4">
+            <h2 className="font-display text-lg font-semibold">
+              Visitor Analytics
+            </h2>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+              <div className="rounded-2xl border border-[#C5F467]/30 bg-[#171719]/70 p-6">
+                <div className="flex items-center justify-between">
+                  <Users className="h-5 w-5 text-[#C5F467]" />
+                  <span className="text-[11px] uppercase tracking-widest text-[#C5F467]">
+                    All Time
+                  </span>
+                </div>
+                <p className="mt-4 font-display text-4xl font-bold">
+                  {stats?.uniqueVisitors ?? 0}
+                </p>
+                <p className="mt-1 text-sm font-medium">Unique Visitors</p>
+                <p className="mt-0.5 text-xs text-[#8C8C94]">
+                  {stats?.todayVisitors ?? 0} today
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-current/10 bg-[#171719]/60 p-6">
+                <div className="flex items-center justify-between">
+                  <Eye className="h-5 w-5 text-[#C5F467]" />
+                  <span className="text-[11px] uppercase tracking-widest text-[#8C8C94]">
+                    All Time
+                  </span>
+                </div>
+                <p className="mt-4 font-display text-4xl font-bold">
+                  {stats?.totalPageViews ?? 0}
+                </p>
+                <p className="mt-1 text-sm font-medium">Total Page Views</p>
+                <p className="mt-0.5 text-xs text-[#8C8C94]">
+                  Across all public routes
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-current/10 bg-[#171719]/60 p-6">
+                <div className="flex items-center justify-between">
+                  <TrendingUp className="h-5 w-5 text-[#C5F467]" />
+                  <span className="text-[11px] uppercase tracking-widest text-[#8C8C94]">
+                    Today
+                  </span>
+                </div>
+                <p className="mt-4 font-display text-4xl font-bold">
+                  {stats?.todayViews ?? 0}
+                </p>
+                <p className="mt-1 text-sm font-medium">Today&apos;s Views</p>
+                <p className="mt-0.5 text-xs text-[#8C8C94]">
+                  Live daily traffic
+                </p>
+              </div>
+            </div>
+
+            {stats?.topPages && stats.topPages.length > 0 && (
+              <div className="rounded-2xl border border-current/10 bg-[#171719]/50 p-6">
+                <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#8C8C94]">
+                  Top Visited Pages
+                </h3>
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {stats.topPages.map((item) => (
+                    <div
+                      key={item.page}
+                      className="flex items-center justify-between rounded-xl border border-current/10 bg-[#0B0B0D]/60 px-4 py-3 text-sm"
+                    >
+                      <span className="truncate font-mono text-xs text-[#F5F3EF]">
+                        {item.page}
+                      </span>
+                      <span className="font-display font-bold text-[#C5F467]">
+                        {item.views}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {cards.map((card) => {
               const Icon = card.icon;

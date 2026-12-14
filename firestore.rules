@@ -164,6 +164,19 @@ service cloud.firestore {
     //   - role: string (admin|super_admin)
     //   - active: bool (required)
     //
+    // Collection: analytics
+    // Document ID: "summary" or "daily_YYYY-MM-DD" (written exclusively via Admin SDK)
+    // Fields (summary):
+    //   - totalPageViews: number
+    //   - uniqueVisitors: number
+    //   - pages: map<string, number>
+    //   - updatedAt: timestamp
+    // Fields (daily_YYYY-MM-DD):
+    //   - date: string (YYYY-MM-DD)
+    //   - views: number
+    //   - visitors: number
+    //   - updatedAt: timestamp
+    //
     // ===============================================================
 
     // ===============================================================
@@ -557,6 +570,11 @@ service cloud.firestore {
     }
 
     match /adminUsers/{uid} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /analytics/{docId} {
       allow read: if isAdmin();
       allow write: if false;
     }
