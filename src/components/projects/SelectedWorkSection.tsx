@@ -34,7 +34,7 @@ export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
   }, [projects, activeFilter]);
 
   return (
-    <section className="bg-[#FFFFFF] py-24 text-[#0B0B0D] lg:py-32">
+    <section className="bg-[#FFFFFF]/90 py-24 text-[#0B0B0D] backdrop-blur-[2px] lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <Reveal>
           <div className="flex flex-col justify-between gap-6 border-b border-[#0B0B0D]/10 pb-10 lg:flex-row lg:items-end">

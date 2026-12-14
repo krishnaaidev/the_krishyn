@@ -1,7 +1,16 @@
+"use client";
+
+import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import type { ServiceItem, SiteSettings } from "@/types";
+
+const GlobalAmbient3D = dynamic(
+  () =>
+    import("@/components/three/GlobalAmbient3D").then((m) => m.GlobalAmbient3D),
+  { ssr: false }
+);
 
 interface SiteShellProps {
   children: ReactNode;
@@ -11,10 +20,13 @@ interface SiteShellProps {
 
 export function SiteShell({ children, settings, services }: SiteShellProps) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col bg-[#0B0B0D]">
+      <GlobalAmbient3D />
       <Navbar />
-      <main className="flex-1">{children}</main>
-      <Footer settings={settings} services={services} />
+      <main className="relative z-10 flex-1">{children}</main>
+      <div className="relative z-10">
+        <Footer settings={settings} services={services} />
+      </div>
     </div>
   );
 }

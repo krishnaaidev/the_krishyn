@@ -10,7 +10,7 @@ interface ServicesSectionProps {
 
 export function ServicesSection({ services }: ServicesSectionProps) {
   return (
-    <section className="bg-[#0B0B0D] py-24 text-[#F5F3EF] lg:py-32">
+    <section className="bg-[#0B0B0D]/80 py-24 text-[#F5F3EF] lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <Reveal>
           <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-10 md:flex-row md:items-end">

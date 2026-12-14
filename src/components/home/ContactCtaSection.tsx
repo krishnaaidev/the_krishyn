@@ -12,7 +12,7 @@ export function ContactCtaSection({
   content = DEFAULT_SITE_SETTINGS.homepageContent,
 }: ContactCtaSectionProps) {
   return (
-    <section className="bg-[#171719] py-24 text-[#F5F3EF] lg:py-32">
+    <section className="bg-[#171719]/85 py-24 text-[#F5F3EF] lg:py-32">
       <div className="mx-auto max-w-5xl px-6 text-center lg:px-8">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C5F467]">

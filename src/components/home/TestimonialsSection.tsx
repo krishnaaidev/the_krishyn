@@ -11,7 +11,7 @@ export function TestimonialsSection({
   if (published.length === 0) return null;
 
   return (
-    <section className="bg-[#0B0B0D] py-24 text-[#F5F3EF] lg:py-32">
+    <section className="bg-[#0B0B0D]/80 py-24 text-[#F5F3EF] lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <Reveal>
           <div className="space-y-3 border-b border-white/10 pb-10">

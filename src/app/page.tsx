@@ -75,7 +75,7 @@ export default async function HomePage() {
       {/* C. Introduction (Light Editorial Ivory) */}
       <section
         id="introduction"
-        className="bg-[#F5F3EF] py-24 text-[#0B0B0D] lg:py-32"
+        className="bg-[#F5F3EF]/90 py-24 text-[#0B0B0D] backdrop-blur-[2px] lg:py-32"
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <Reveal>

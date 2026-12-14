@@ -20,7 +20,7 @@ export function FounderSection({ founder, socialLinks }: FounderSectionProps) {
   ].filter((l) => Boolean(l.href));
 
   return (
-    <section className="bg-[#F5F3EF] py-24 text-[#0B0B0D] lg:py-32">
+    <section className="bg-[#F5F3EF]/90 py-24 text-[#0B0B0D] backdrop-blur-[2px] lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5">
