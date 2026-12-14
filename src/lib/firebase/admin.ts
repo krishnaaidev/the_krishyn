@@ -1,7 +1,5 @@
 import { initializeApp, getApps, cert, type App } from "firebase-admin/app";
-import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
-import { getStorage, type Storage } from "firebase-admin/storage";
 
 export function isFirebaseAdminConfigured(): boolean {
   return Boolean(
@@ -44,17 +42,7 @@ export function getFirebaseAdminApp(): App | null {
   return adminApp;
 }
 
-export function getAdminAuth(): Auth | null {
-  const app = getFirebaseAdminApp();
-  return app ? getAuth(app) : null;
-}
-
 export function getAdminDb(): Firestore | null {
   const app = getFirebaseAdminApp();
   return app ? getFirestore(app) : null;
-}
-
-export function getAdminStorage(): Storage | null {
-  const app = getFirebaseAdminApp();
-  return app ? getStorage(app) : null;
 }
