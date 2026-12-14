@@ -109,7 +109,10 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
     setSubmitting(true);
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      const loginIdentifier = email.trim().includes("@")
+        ? email.trim()
+        : `${email.trim()}@thekrishyn.com`;
+      await signInWithEmailAndPassword(auth, loginIdentifier, password);
       setPassword("");
     } catch (err) {
       setLoginError(
@@ -192,15 +195,15 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
                 htmlFor="admin-email"
                 className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#8C8C94]"
               >
-                Admin Email
+                Admin ID or Email
               </label>
               <Input
                 id="admin-email"
-                type="email"
+                type="text"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@thekrishyn.com"
+                placeholder="9877938126 or admin@thekrishyn.com"
               />
             </div>
 
