@@ -3,9 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: {
-    turbopackPluginRuntimeStrategy: "forceWorkerThreads",
-  },
+  serverExternalPackages: ["firebase-admin"],
+  ...(process.env.FORCE_WORKER_THREADS === "1"
+    ? {
+        experimental: {
+          turbopackPluginRuntimeStrategy: "forceWorkerThreads",
+        },
+      }
+    : {}),
   images: {
     remotePatterns: [
       {
