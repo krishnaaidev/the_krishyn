@@ -15,6 +15,7 @@ import type {
   Project,
   ServiceItem,
   SiteSettings,
+  Testimonial,
 } from "@/types";
 
 function serializeTimestamp(val: unknown): string {
@@ -271,11 +272,7 @@ export async function getPublishedPhotos(): Promise<PhotoItem[]> {
       .orderBy("sortOrder", "asc")
       .get();
 
-    if (snap.empty) {
-      return DEFAULT_PHOTOS.filter((p) => p.published).sort(
-        (a, b) => a.sortOrder - b.sortOrder
-      );
-    }
+    if (snap.empty) return [];
 
     return snap.docs.map((doc) => {
       const data = doc.data();
@@ -288,9 +285,7 @@ export async function getPublishedPhotos(): Promise<PhotoItem[]> {
       };
     });
   } catch {
-    return DEFAULT_PHOTOS.filter((p) => p.published).sort(
-      (a, b) => a.sortOrder - b.sortOrder
-    );
+    return [];
   }
 }
 
@@ -307,7 +302,7 @@ export async function getPublishedFilms(): Promise<FilmItem[]> {
       .orderBy("createdAt", "desc")
       .get();
 
-    if (snap.empty) return DEFAULT_FILMS.filter((f) => f.published);
+    if (snap.empty) return [];
 
     return snap.docs.map((doc) => {
       const data = doc.data();
@@ -320,7 +315,7 @@ export async function getPublishedFilms(): Promise<FilmItem[]> {
       };
     });
   } catch {
-    return DEFAULT_FILMS.filter((f) => f.published);
+    return [];
   }
 }
 
@@ -385,6 +380,37 @@ export async function getPublishedDesigns(): Promise<DesignItem[]> {
         };
       })
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  } catch {
+    return [];
+  }
+}
+
+export async function getPublishedTestimonials(): Promise<Testimonial[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = getAdminDb();
+  if (!db) return [];
+
+  try {
+    const snap = await db
+      .collection("testimonials")
+      .where("published", "==", true)
+      .get();
+
+    if (snap.empty) return [];
+
+    return snap.docs.map((doc) => {
+      const { createdAt: _c, updatedAt: _u, ...rest } = doc.data() as Record<
+        string,
+        unknown
+      >;
+      void _c;
+      void _u;
+      return {
+        id: doc.id,
+        ...(rest as Omit<Testimonial, "id">),
+      };
+    });
   } catch {
     return [];
   }

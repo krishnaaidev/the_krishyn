@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, Maximize2 } from "lucide-react";
 import { Reveal } from "@/components/animations/Reveal";
-import type { PhotoItem, FilmItem } from "@/types";
+import type { DesignItem, PhotoItem, FilmItem } from "@/types";
 
 interface ShowcaseItem {
   id: string;
@@ -19,11 +19,13 @@ interface ShowcaseItem {
 interface CreativeShowcaseSectionProps {
   photos: PhotoItem[];
   films: FilmItem[];
+  designs?: DesignItem[];
 }
 
 export function CreativeShowcaseSection({
   photos,
   films,
+  designs = [],
 }: CreativeShowcaseSectionProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
@@ -43,6 +45,14 @@ export function CreativeShowcaseSection({
       imageUrl: f.thumbnail,
       caption: f.description,
       kind: "Cinematic Frame" as const,
+    })),
+    ...designs.slice(0, 3).map((d) => ({
+      id: d.id,
+      title: d.title,
+      category: d.category,
+      imageUrl: d.imageUrl,
+      caption: d.description,
+      kind: "Design & Lab" as const,
     })),
   ];
 
@@ -104,6 +114,17 @@ export function CreativeShowcaseSection({
           </div>
         </Reveal>
 
+        {items.length === 0 ? (
+          <div className="mt-14 rounded-2xl border border-white/10 bg-[#171719] p-12 text-center">
+            <p className="font-display text-lg font-medium text-[#F5F3EF]">
+              No showcase media published yet.
+            </p>
+            <p className="mt-2 text-sm text-[#8C8C94]">
+              Upload photography, films, or designs from your Admin Dashboard to
+              feature them here.
+            </p>
+          </div>
+        ) : (
         <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, idx) => (
             <Reveal key={item.id} delay={idx * 0.05}>
@@ -136,6 +157,7 @@ export function CreativeShowcaseSection({
             </Reveal>
           ))}
         </div>
+        )}
       </div>
 
       {/* Fullscreen Lightbox */}

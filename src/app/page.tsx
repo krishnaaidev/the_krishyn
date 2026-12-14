@@ -6,23 +6,36 @@ import { ServicesSection } from "@/components/services/ServicesSection";
 import { SelectedWorkSection } from "@/components/projects/SelectedWorkSection";
 import { CreativeShowcaseSection } from "@/components/gallery/CreativeShowcaseSection";
 import { FounderSection } from "@/components/home/FounderSection";
+import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { ContactCtaSection } from "@/components/home/ContactCtaSection";
 import { Reveal } from "@/components/animations/Reveal";
 import {
+  getPublishedDesigns,
   getPublishedFilms,
   getPublishedPhotos,
   getPublishedProjects,
   getPublishedServices,
+  getPublishedTestimonials,
   getSiteSettings,
 } from "@/lib/firebase/public-data";
 
 export default async function HomePage() {
-  const [settings, services, projects, photos, films] = await Promise.all([
+  const [
+    settings,
+    services,
+    projects,
+    photos,
+    films,
+    designs,
+    testimonials,
+  ] = await Promise.all([
     getSiteSettings(),
     getPublishedServices(),
     getPublishedProjects(),
     getPublishedPhotos(),
     getPublishedFilms(),
+    getPublishedDesigns(),
+    getPublishedTestimonials(),
   ]);
 
   const jsonLd = {
@@ -99,13 +112,16 @@ export default async function HomePage() {
       <SelectedWorkSection projects={projects} />
 
       {/* F. Creative Showcase (Dark) */}
-      <CreativeShowcaseSection photos={photos} films={films} />
+      <CreativeShowcaseSection photos={photos} films={films} designs={designs} />
 
       {/* G. Founder Introduction (Light Ivory) */}
       <FounderSection
         founder={settings.founderInformation}
         socialLinks={settings.socialLinks}
       />
+
+      {/* Testimonials (Dark - shown when published in /admin/testimonials) */}
+      <TestimonialsSection testimonials={testimonials} />
 
       {/* H. Contact CTA (Dark Charcoal) */}
       <ContactCtaSection content={settings.homepageContent} />
