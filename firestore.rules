@@ -384,7 +384,7 @@ service cloud.firestore {
         validString(data.name, 1, 150) &&
         isValidEmail(data.email) &&
         validOptionalString('company', 0, 150) &&
-        validString(data.service, 1, 150) &&
+        validString(data['service'], 1, 150) &&
         validOptionalString('budget', 0, 100) &&
         validOptionalString('timeline', 0, 100) &&
         validString(data.description, 1, 5000) &&
