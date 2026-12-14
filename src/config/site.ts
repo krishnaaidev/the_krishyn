@@ -13,10 +13,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   contactEmail: "hello@thekrishyn.com",
   socialLinks: {
     email: "hello@thekrishyn.com",
-    instagram: "https://instagram.com/thekrishyn",
-    youtube: "https://youtube.com/@thekrishyn",
-    linkedin: "https://linkedin.com/in/sumankrishna",
-    github: "https://github.com/thekrishyn",
+    instagram: "https://instagram.com/the_krishyn",
+    youtube: "https://youtube.com/@the_krishyn",
+    linkedin: "https://www.linkedin.com/in/suman-krishna-7a17a6275",
+    github: "https://github.com/krishnaaidev",
   },
   founderInformation: {
     name: "Suman Krishna",
@@ -26,7 +26,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       "Focused on modern full-stack web and mobile architectures, TypeScript, React, Next.js, and applied AI/ML systems that turn complex capabilities into intuitive human-centered products.",
     creativeInterests:
       "Passionate about editorial art direction, street and portrait photography, atmospheric cinematography, color grading, and interactive 3D web experiments.",
-    portraitUrl: "/images/founder-portrait.svg",
+    portraitUrl: "/images/founder-suman-krishna.jpg",
+    portfolioUrl: "https://sumankrishnaportfolio.netlify.app",
     skills: [
       "Full-Stack Engineering",
       "AI & ML Integration",

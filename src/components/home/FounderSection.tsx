@@ -11,6 +11,7 @@ interface FounderSectionProps {
 
 export function FounderSection({ founder, socialLinks }: FounderSectionProps) {
   const links = [
+    { label: "Portfolio", href: founder.portfolioUrl || "" },
     { label: "GitHub", href: socialLinks.github },
     { label: "LinkedIn", href: socialLinks.linkedin },
     { label: "Instagram", href: socialLinks.instagram },

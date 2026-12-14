@@ -146,6 +146,7 @@ export interface FounderInfo {
   techBackground: string;
   creativeInterests: string;
   portraitUrl: string;
+  portfolioUrl?: string;
   skills: string[];
   tools: string[];
 }
