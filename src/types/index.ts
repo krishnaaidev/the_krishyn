@@ -134,6 +134,8 @@ export interface Enquiry {
 export interface SocialLinks {
   email: string;
   instagram: string;
+  founderInstagram?: string;
+  photographyInstagram?: string;
   youtube: string;
   linkedin: string;
   github: string;

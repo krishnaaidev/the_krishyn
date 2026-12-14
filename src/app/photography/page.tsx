@@ -35,7 +35,17 @@ export default async function PhotographyPage() {
             <p className="max-w-2xl text-base text-[#8C8C94] sm:text-lg">
               Light, timing, and atmosphere across portraits, street studies,
               landscapes, and live moments. Click any frame to inspect in full
-              screen.
+              screen.{" "}
+              {settings.socialLinks.photographyInstagram && (
+                <a
+                  href={settings.socialLinks.photographyInstagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#C5F467] hover:underline"
+                >
+                  Follow @bruh.vision on Instagram &rarr;
+                </a>
+              )}
             </p>
           </div>
 

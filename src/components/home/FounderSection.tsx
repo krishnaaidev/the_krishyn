@@ -14,7 +14,8 @@ export function FounderSection({ founder, socialLinks }: FounderSectionProps) {
     { label: "Portfolio", href: founder.portfolioUrl || "" },
     { label: "GitHub", href: socialLinks.github },
     { label: "LinkedIn", href: socialLinks.linkedin },
-    { label: "Instagram", href: socialLinks.instagram },
+    { label: "Founder IG (@krishna.ai.dev)", href: socialLinks.founderInstagram || "" },
+    { label: "Studio IG (@the_krishyn)", href: socialLinks.instagram },
     { label: "YouTube", href: socialLinks.youtube },
   ].filter((l) => Boolean(l.href));
 

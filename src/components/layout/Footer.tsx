@@ -19,7 +19,15 @@ export function Footer({
   };
 
   const socialItems = [
-    { label: "Instagram", href: settings.socialLinks.instagram },
+    { label: "Instagram (@the_krishyn)", href: settings.socialLinks.instagram },
+    {
+      label: "Photography (@bruh.vision)",
+      href: settings.socialLinks.photographyInstagram || "",
+    },
+    {
+      label: "Founder (@krishna.ai.dev)",
+      href: settings.socialLinks.founderInstagram || "",
+    },
     { label: "YouTube", href: settings.socialLinks.youtube },
     { label: "LinkedIn", href: settings.socialLinks.linkedin },
     { label: "GitHub", href: settings.socialLinks.github },

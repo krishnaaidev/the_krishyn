@@ -14,6 +14,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   socialLinks: {
     email: "hello@thekrishyn.com",
     instagram: "https://instagram.com/the_krishyn",
+    founderInstagram: "https://instagram.com/krishna.ai.dev",
+    photographyInstagram: "https://instagram.com/bruh.vision",
     youtube: "https://youtube.com/@the_krishyn",
     linkedin: "https://www.linkedin.com/in/suman-krishna-7a17a6275",
     github: "https://github.com/krishnaaidev",
