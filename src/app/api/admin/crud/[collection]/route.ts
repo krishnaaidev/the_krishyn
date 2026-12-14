@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { verifyAdminRequest } from "@/lib/firebase/auth-server";
 import { getAdminDb } from "@/lib/firebase/admin";
@@ -100,10 +101,12 @@ export async function POST(
     if (collection === "siteSettings" || (typeof id === "string" && id.length > 0)) {
       const docId = collection === "siteSettings" ? "main" : (id as string);
       await db.collection(collection).doc(docId).set(record, { merge: true });
+      revalidatePath("/", "layout");
       return NextResponse.json({ id: docId, success: true }, { status: 201 });
     }
 
     const ref = await db.collection(collection).add(record);
+    revalidatePath("/", "layout");
     return NextResponse.json({ id: ref.id, success: true }, { status: 201 });
   } catch {
     return NextResponse.json(
@@ -155,6 +158,7 @@ export async function PATCH(
         { merge: true }
       );
 
+    revalidatePath("/", "layout");
     return NextResponse.json({ id: docId, success: true });
   } catch {
     return NextResponse.json(
@@ -194,6 +198,7 @@ export async function DELETE(
     }
 
     await db.collection(collection).doc(id).delete();
+    revalidatePath("/", "layout");
     return NextResponse.json({ id, deleted: true });
   } catch {
     return NextResponse.json(
