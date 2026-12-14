@@ -17,12 +17,22 @@ const FILM_CATEGORIES: ("All" | FilmCategory)[] = [
 
 function getEmbedUrl(url: string): { type: "iframe" | "video"; src: string } {
   try {
-    const parsed = new URL(url);
-    if (parsed.hostname.includes("youtube.com") || parsed.hostname.includes("youtu.be")) {
-      const id =
-        parsed.hostname.includes("youtu.be")
-          ? parsed.pathname.slice(1)
-          : parsed.searchParams.get("v");
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.toLowerCase();
+
+    if (host.includes("youtube.com") || host.includes("youtu.be")) {
+      let id: string | null = null;
+      if (host.includes("youtu.be")) {
+        id = parsed.pathname.split("/").filter(Boolean)[0] || null;
+      } else if (parsed.pathname.startsWith("/shorts/")) {
+        id = parsed.pathname.split("/")[2] || null;
+      } else if (parsed.pathname.startsWith("/embed/")) {
+        id = parsed.pathname.split("/")[2] || null;
+      } else if (parsed.pathname.startsWith("/live/")) {
+        id = parsed.pathname.split("/")[2] || null;
+      } else {
+        id = parsed.searchParams.get("v");
+      }
       if (id) {
         return {
           type: "iframe",
@@ -30,12 +40,34 @@ function getEmbedUrl(url: string): { type: "iframe" | "video"; src: string } {
         };
       }
     }
-    if (parsed.hostname.includes("vimeo.com")) {
+
+    if (host.includes("vimeo.com")) {
       const id = parsed.pathname.split("/").filter(Boolean).pop();
       if (id) {
         return {
           type: "iframe",
           src: `https://player.vimeo.com/video/${id}`,
+        };
+      }
+    }
+
+    if (host.includes("drive.google.com")) {
+      const match = parsed.pathname.match(/\/file\/d\/([^/]+)/);
+      const id = match?.[1] || parsed.searchParams.get("id");
+      if (id) {
+        return {
+          type: "iframe",
+          src: `https://drive.google.com/file/d/${id}/preview`,
+        };
+      }
+    }
+
+    if (host.includes("instagram.com")) {
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (parts.length >= 2 && (parts[0] === "reel" || parts[0] === "p")) {
+        return {
+          type: "iframe",
+          src: `https://www.instagram.com/${parts[0]}/${parts[1]}/embed/`,
         };
       }
     }
@@ -261,7 +293,7 @@ export function FilmsShowcaseClient({ films }: { films: FilmItem[] }) {
                     src={embed.src}
                     controls
                     playsInline
-                    muted
+                    preload="metadata"
                     className="h-full w-full"
                   />
                 );
