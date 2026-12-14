@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" fill="none">
+  <rect width="1200" height="800" fill="#F5F3EF"/>
+  <g opacity="0.18">
+    <line x1="0" y1="200" x2="1200" y2="200" stroke="#55555C" stroke-width="1"/>
+    <line x1="0" y1="400" x2="1200" y2="400" stroke="#55555C" stroke-width="1"/>
+    <line x1="0" y1="600" x2="1200" y2="600" stroke="#55555C" stroke-width="1"/>
+    <line x1="300" y1="0" x2="300" y2="800" stroke="#55555C" stroke-width="1"/>
+    <line x1="600" y1="0" x2="600" y2="800" stroke="#55555C" stroke-width="1"/>
+    <line x1="900" y1="0" x2="900" y2="800" stroke="#55555C" stroke-width="1"/>
+  </g>
+  <circle cx="880" cy="360" r="210" stroke="#0B0B0D" stroke-width="1.5" opacity="0.7"/>
+  <circle cx="880" cy="360" r="135" fill="#0B0B0D" fill-opacity="0.12" stroke="#0B0B0D" stroke-opacity="0.2"/>
+  <path d="M740 520 Q880 200 1020 520" stroke="#0B0B0D" stroke-width="2" fill="none" opacity="0.8"/>
+  <text x="80" y="110" fill="#0B0B0D" font-family="system-ui, sans-serif" font-size="18" font-weight="600" letter-spacing="4">THE KRISHYN</text>
+  <text x="80" y="610" fill="#0B0B0D" font-family="system-ui, sans-serif" font-size="48" font-weight="700">Kinetix Identity</text>
+  <text x="80" y="660" fill="#55555C" font-family="system-ui, sans-serif" font-size="22">Sample Demo / Brand &amp; Motion</text>
+</svg>

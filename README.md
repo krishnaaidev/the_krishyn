@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# THE KRISHYN
 
-## Getting Started
+**Beyond Code. Beyond Creativity.**
 
-First, run the development server:
+An independent multidisciplinary digital creative studio founded by **Suman Krishna**, uniting Web & Mobile Application Development, Applied AI/ML Solutions, Brand & Graphic Design, Photography, Videography & Cinematography, and Creative Digital Experiments.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Framework:** Next.js (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS v4 (Midnight Black `#0B0B0D`, Charcoal `#171719`, Ivory `#F5F3EF`, Pure White `#FFFFFF`, Electric Lime `#C5F467`, Silver Grey `#8C8C94`)
+- **3D & Motion:** Three.js, React Three Fiber, Drei, Framer Motion, Lenis
+- **Backend & Auth:** Firebase Authentication, Cloud Firestore, Firebase Storage, Firebase App Check
+- **Validation & Email:** Zod, Resend (server-side only)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Local Development
 
-To learn more about Next.js, take a look at the following resources:
+1. **Install dependencies:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm install
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. **Configure environment variables:**
 
-## Deploy on Vercel
+   Copy `.env.example` to `.env.local` and fill in your Firebase and Resend keys:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   cp .env.example .env.local
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   > **Note:** The public site renders cleanly with clearly labelled `[Sample Demo]` fallback data even before Firebase credentials are added. Firebase credentials are required for live Firestore persistence, Storage uploads, `/api/contact` Firestore writes, and `/admin` authentication.
+
+3. **Run the development server:**
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000).
+
+4. **Typecheck, lint, and production build:**
+
+   ```bash
+   npx tsc --noEmit
+   npm run lint
+   npm run build
+   ```
+
+---
+
+## Routes
+
+### Public
+- `/` — Homepage (3D Interactive Hero, Intro, Services, Selected Work, Creative Showcase, Founder, Contact CTA)
+- `/about` — Agency story, principles, approach, founder profile
+- `/services` & `/services/[slug]` — Six core studio capabilities and detail pages
+- `/work` & `/work/[slug]` — Portfolio grid and reusable case study template
+- `/photography` — Masonry photography archive with category filters & fullscreen lightbox
+- `/films` — Video & cinematography showcase with YouTube, Vimeo, and self-hosted playback
+- `/playground` — Interactive creative coding & typography lab
+- `/contact` — Validated project enquiry form with spam/rate-limit protection & email notifications
+
+### Protected Admin (`/admin`)
+- `/admin` — Dashboard statistics & quick actions
+- `/admin/projects` — Full Project & Case Study CRUD
+- `/admin/services` — Services CRUD
+- `/admin/gallery` — Multi-upload Photography management & reordering
+- `/admin/films` — Films CRUD
+- `/admin/enquiries` — Enquiry search, filtering, details, and status updates
+- `/admin/testimonials` — Testimonials CRUD
+- `/admin/settings` — Agency details, social links, founder bio, homepage copy, SEO metadata
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for Firebase provisioning, admin account setup, GitHub, and Vercel deployment instructions.
