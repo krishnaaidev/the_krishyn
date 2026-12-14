@@ -1,16 +1,38 @@
 "use client";
 
-import { useRef, useMemo, useState, useEffect } from "react";
+import { useRef, useMemo, useState, useEffect, useSyncExternalStore } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, MeshDistortMaterial, Environment } from "@react-three/drei";
 import * as THREE from "three";
 
+function subscribeTheme(cb: () => void) {
+  window.addEventListener("krishyn-theme-updated", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("krishyn-theme-updated", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+function getIsLightTheme(): boolean {
+  try {
+    return localStorage.getItem("krishyn_theme") === "light";
+  } catch {
+    return false;
+  }
+}
+
 interface SculpturalCoreProps {
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   reducedMotion: boolean;
+  isLight: boolean;
 }
 
-function SculpturalCore({ pointerRef, reducedMotion }: SculpturalCoreProps) {
+function SculpturalCore({
+  pointerRef,
+  reducedMotion,
+  isLight,
+}: SculpturalCoreProps) {
   const groupRef = useRef<THREE.Group>(null);
   const ring1Ref = useRef<THREE.Mesh>(null);
   const ring2Ref = useRef<THREE.Mesh>(null);
@@ -66,19 +88,19 @@ function SculpturalCore({ pointerRef, reducedMotion }: SculpturalCoreProps) {
         <mesh scale={1.72}>
           <icosahedronGeometry args={[1, 2]} />
           <meshStandardMaterial
-            color="#C5F467"
+            color={isLight ? "#4D7C0F" : "#C5F467"}
             wireframe
             transparent
-            opacity={0.22}
+            opacity={isLight ? 0.45 : 0.22}
           />
         </mesh>
 
         {/* Orbital Ring 1 */}
         <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0.2, 0]}>
-          <torusGeometry args={[2.25, 0.015, 16, 100]} />
+          <torusGeometry args={[2.25, 0.018, 16, 100]} />
           <meshStandardMaterial
-            color="#C5F467"
-            emissive="#C5F467"
+            color={isLight ? "#4D7C0F" : "#C5F467"}
+            emissive={isLight ? "#4D7C0F" : "#C5F467"}
             emissiveIntensity={0.35}
             metalness={0.8}
             roughness={0.2}
@@ -87,11 +109,11 @@ function SculpturalCore({ pointerRef, reducedMotion }: SculpturalCoreProps) {
 
         {/* Orbital Ring 2 */}
         <mesh ref={ring2Ref} rotation={[-Math.PI / 4, 0.6, 0]}>
-          <torusGeometry args={[2.55, 0.01, 16, 100]} />
+          <torusGeometry args={[2.55, 0.012, 16, 100]} />
           <meshStandardMaterial
-            color="#F5F3EF"
+            color={isLight ? "#0B0B0D" : "#F5F3EF"}
             transparent
-            opacity={0.35}
+            opacity={isLight ? 0.5 : 0.35}
             metalness={0.9}
             roughness={0.15}
           />
@@ -118,6 +140,11 @@ function StaticFallbackOrb() {
 
 export function HeroOrb() {
   const pointerRef = useRef({ x: 0, y: 0 });
+  const isLight = useSyncExternalStore(
+    subscribeTheme,
+    getIsLightTheme,
+    () => false
+  );
   const [webglAvailable] = useState(() => {
     if (typeof document === "undefined") return true;
     try {
@@ -172,6 +199,7 @@ export function HeroOrb() {
         <SculpturalCore
           pointerRef={pointerRef}
           reducedMotion={reducedMotion}
+          isLight={isLight}
         />
       </Canvas>
     </div>

@@ -78,10 +78,71 @@ body {
   background: #8c8c94;
 }
 
-/* Light reading mode override when toggled by user */
+/* Light theme override across all public sections */
 html[data-theme="light"] body {
   background-color: #f5f3ef;
   color: #0b0b0d;
+}
+
+html[data-theme="light"] .bg-\[\#0B0B0D\],
+html[data-theme="light"] .bg-\[\#0B0B0D\]\/75,
+html[data-theme="light"] .bg-\[\#0B0B0D\]\/80,
+html[data-theme="light"] .bg-\[\#0B0B0D\]\/90,
+html[data-theme="light"] .bg-\[\#0B0B0D\]\/95 {
+  background-color: rgba(245, 243, 239, 0.88) !important;
+}
+
+html[data-theme="light"] .bg-\[\#171719\],
+html[data-theme="light"] .bg-\[\#171719\]\/60,
+html[data-theme="light"] .bg-\[\#171719\]\/80,
+html[data-theme="light"] .bg-\[\#171719\]\/85,
+html[data-theme="light"] .bg-\[\#171719\]\/95 {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+html[data-theme="light"] .text-\[\#F5F3EF\],
+html[data-theme="light"] .text-\[\#F5F3EF\]\/80,
+html[data-theme="light"] .text-\[\#F5F3EF\]\/90 {
+  color: #0b0b0d !important;
+}
+
+html[data-theme="light"] .text-\[\#8C8C94\] {
+  color: #52525b !important;
+}
+
+html[data-theme="light"] .text-\[\#C5F467\]:not(.bg-\[\#0B0B0D\] *) {
+  color: #4d7c0f !important;
+}
+
+html[data-theme="light"] .border-white\/10,
+html[data-theme="light"] .border-white\/15,
+html[data-theme="light"] .border-white\/20,
+html[data-theme="light"] .border-white\/25 {
+  border-color: rgba(11, 11, 13, 0.12) !important;
+}
+
+html[data-theme="light"] .hero-scrim {
+  background-image: linear-gradient(
+    to right,
+    rgba(245, 243, 239, 0.9),
+    rgba(245, 243, 239, 0.6),
+    transparent
+  ) !important;
+}
+
+/* Keep fullscreen media lightboxes & video modals dark & cinematic */
+html[data-theme="light"] [role="dialog"] {
+  background-color: rgba(11, 11, 13, 0.95) !important;
+  color: #f5f3ef !important;
+}
+html[data-theme="light"] [role="dialog"] .text-\[\#F5F3EF\] {
+  color: #f5f3ef !important;
+}
+html[data-theme="light"] [role="dialog"] .text-\[\#C5F467\] {
+  color: #c5f467 !important;
+}
+html[data-theme="light"] [role="dialog"] .bg-\[\#171719\] {
+  background-color: #171719 !important;
 }
 
 /* Print stylesheet */

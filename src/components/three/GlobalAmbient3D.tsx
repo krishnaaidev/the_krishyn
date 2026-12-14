@@ -1,25 +1,44 @@
 "use client";
 
-import { useRef, useMemo, useEffect, useState } from "react";
+import { useRef, useMemo, useEffect, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
 const ORBITAL_WORLDS = [
-  { pos: [-4.5, 2.2, -5] as [number, number, number], scale: 0.75, color: "#C5F467", speed: 0.35 },
-  { pos: [4.8, -1.8, -7] as [number, number, number], scale: 1.05, color: "#F5F3EF", speed: -0.25 },
-  { pos: [-3.2, -3.4, -9] as [number, number, number], scale: 0.6, color: "#8C8C94", speed: 0.4 },
-  { pos: [3.6, 3.1, -11] as [number, number, number], scale: 0.85, color: "#C5F467", speed: -0.3 },
-  { pos: [0.4, -0.5, -13] as [number, number, number], scale: 1.35, color: "#F5F3EF", speed: 0.18 },
+  { pos: [-4.5, 2.2, -5] as [number, number, number], scale: 0.75, speed: 0.35 },
+  { pos: [4.8, -1.8, -7] as [number, number, number], scale: 1.05, speed: -0.25 },
+  { pos: [-3.2, -3.4, -9] as [number, number, number], scale: 0.6, speed: 0.4 },
+  { pos: [3.6, 3.1, -11] as [number, number, number], scale: 0.85, speed: -0.3 },
+  { pos: [0.4, -0.5, -13] as [number, number, number], scale: 1.35, speed: 0.18 },
 ];
+
+function subscribeTheme(cb: () => void) {
+  window.addEventListener("krishyn-theme-updated", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("krishyn-theme-updated", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+function getIsLightTheme(): boolean {
+  try {
+    return localStorage.getItem("krishyn_theme") === "light";
+  } catch {
+    return false;
+  }
+}
 
 function MultiverseScene({
   pointerRef,
   scrollRef,
   reducedMotion,
+  isLight,
 }: {
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   scrollRef: React.MutableRefObject<number>;
   reducedMotion: boolean;
+  isLight: boolean;
 }) {
   const universeRef = useRef<THREE.Group>(null);
   const starsRef = useRef<THREE.Points>(null);
@@ -27,6 +46,30 @@ function MultiverseScene({
   const portalBRef = useRef<THREE.Mesh>(null);
   const portalCRef = useRef<THREE.Mesh>(null);
   const worldRefs = useRef<(THREE.Mesh | null)[]>([]);
+
+  const colors = isLight
+    ? {
+        primary: "#4D7C0F",
+        secondary: "#171719",
+        tertiary: "#52525B",
+        stars: "#171719",
+        ringOpacityA: 0.42,
+        ringOpacityB: 0.3,
+        ringOpacityC: 0.25,
+        worldOpacity: 0.34,
+        starOpacity: 0.6,
+      }
+    : {
+        primary: "#C5F467",
+        secondary: "#F5F3EF",
+        tertiary: "#8C8C94",
+        stars: "#F5F3EF",
+        ringOpacityA: 0.28,
+        ringOpacityB: 0.18,
+        ringOpacityC: 0.16,
+        worldOpacity: 0.24,
+        starOpacity: 0.55,
+      };
 
   const starPositions = useMemo(() => {
     const count = 650;
@@ -95,39 +138,59 @@ function MultiverseScene({
     <group ref={universeRef}>
       {/* Dimensional Portal Rings */}
       <mesh ref={portalARef} position={[0, 0, -6]} rotation={[0.6, 0.3, 0]}>
-        <torusGeometry args={[4.4, 0.025, 16, 120]} />
-        <meshBasicMaterial color="#C5F467" transparent opacity={0.28} />
+        <torusGeometry args={[4.4, 0.028, 16, 120]} />
+        <meshBasicMaterial
+          color={colors.primary}
+          transparent
+          opacity={colors.ringOpacityA}
+        />
       </mesh>
 
       <mesh ref={portalBRef} position={[0, 0, -9]} rotation={[-0.5, 0.7, 0.4]}>
-        <torusGeometry args={[6.2, 0.02, 16, 120]} />
-        <meshBasicMaterial color="#F5F3EF" transparent opacity={0.18} />
+        <torusGeometry args={[6.2, 0.022, 16, 120]} />
+        <meshBasicMaterial
+          color={colors.secondary}
+          transparent
+          opacity={colors.ringOpacityB}
+        />
       </mesh>
 
       <mesh ref={portalCRef} position={[0, 0, -12]} rotation={[0.9, -0.4, 0.2]}>
-        <torusGeometry args={[8.4, 0.02, 16, 120]} />
-        <meshBasicMaterial color="#8C8C94" transparent opacity={0.16} />
+        <torusGeometry args={[8.4, 0.022, 16, 120]} />
+        <meshBasicMaterial
+          color={colors.tertiary}
+          transparent
+          opacity={colors.ringOpacityC}
+        />
       </mesh>
 
       {/* Parallel Polyhedral Worlds */}
-      {ORBITAL_WORLDS.map((w, i) => (
-        <mesh
-          key={i}
-          ref={(el) => {
-            worldRefs.current[i] = el;
-          }}
-          position={w.pos}
-          scale={w.scale}
-        >
-          <icosahedronGeometry args={[1, 1]} />
-          <meshBasicMaterial
-            color={w.color}
-            wireframe
-            transparent
-            opacity={0.22}
-          />
-        </mesh>
-      ))}
+      {ORBITAL_WORLDS.map((w, i) => {
+        const worldColor =
+          i % 3 === 0
+            ? colors.primary
+            : i % 3 === 1
+            ? colors.secondary
+            : colors.tertiary;
+        return (
+          <mesh
+            key={i}
+            ref={(el) => {
+              worldRefs.current[i] = el;
+            }}
+            position={w.pos}
+            scale={w.scale}
+          >
+            <icosahedronGeometry args={[1, 1]} />
+            <meshBasicMaterial
+              color={worldColor}
+              wireframe
+              transparent
+              opacity={colors.worldOpacity}
+            />
+          </mesh>
+        );
+      })}
 
       {/* Deep Multiverse Starfield */}
       <points ref={starsRef}>
@@ -138,10 +201,10 @@ function MultiverseScene({
           />
         </bufferGeometry>
         <pointsMaterial
-          color="#F5F3EF"
-          size={0.055}
+          color={colors.stars}
+          size={0.06}
           transparent
-          opacity={0.55}
+          opacity={colors.starOpacity}
           sizeAttenuation
         />
       </points>
@@ -152,6 +215,11 @@ function MultiverseScene({
 export function GlobalAmbient3D() {
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(0);
+  const isLight = useSyncExternalStore(
+    subscribeTheme,
+    getIsLightTheme,
+    () => false
+  );
 
   const [webglAvailable] = useState(() => {
     if (typeof document === "undefined") return false;
@@ -216,6 +284,7 @@ export function GlobalAmbient3D() {
           pointerRef={pointerRef}
           scrollRef={scrollRef}
           reducedMotion={reducedMotion}
+          isLight={isLight}
         />
       </Canvas>
     </div>

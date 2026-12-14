@@ -53,7 +53,7 @@ export function HeroSection({
       {/* Gradient scrim for text legibility on mobile */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0B0D] via-[#0B0B0D]/85 to-transparent lg:via-[#0B0B0D]/60"
+        className="hero-scrim pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0B0D] via-[#0B0B0D]/85 to-transparent lg:via-[#0B0B0D]/60"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 lg:px-8">
