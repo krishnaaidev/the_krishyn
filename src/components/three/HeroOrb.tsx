@@ -2,31 +2,26 @@
 
 import { useRef, useMemo, useState, useEffect, useSyncExternalStore } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, MeshDistortMaterial, Environment } from "@react-three/drei";
+import { Float, MeshDistortMaterial } from "@react-three/drei";
 import * as THREE from "three";
-
-function subscribeTheme(cb: () => void) {
-  window.addEventListener("krishyn-theme-updated", cb);
-  return () => {
-    window.removeEventListener("krishyn-theme-updated", cb);
-  };
-}
-
-function getIsLightTheme(): boolean {
-  if (typeof document === "undefined") return false;
-  return document.documentElement.getAttribute("data-theme") === "light";
-}
+import {
+  getIsLightTheme,
+  isWebGLSupported,
+  subscribeTheme,
+} from "@/lib/utils/webgl";
 
 interface SculpturalCoreProps {
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   reducedMotion: boolean;
   isLight: boolean;
+  isMobile: boolean;
 }
 
 function SculpturalCore({
   pointerRef,
   reducedMotion,
   isLight,
+  isMobile,
 }: SculpturalCoreProps) {
   const groupRef = useRef<THREE.Group>(null);
   const ring1Ref = useRef<THREE.Mesh>(null);
@@ -68,14 +63,13 @@ function SculpturalCore({
       <group ref={groupRef}>
         {/* Primary organic metallic core */}
         <mesh scale={1.55}>
-          <icosahedronGeometry args={[1, 8]} />
+          <icosahedronGeometry args={[1, isMobile ? 4 : 6]} />
           <MeshDistortMaterial
             color="#1c1c21"
-            metalness={0.92}
-            roughness={0.18}
+            metalness={0.85}
+            roughness={0.22}
             distort={reducedMotion ? 0 : 0.32}
             speed={reducedMotion ? 0 : 1.8}
-            envMapIntensity={1.6}
           />
         </mesh>
 
@@ -92,7 +86,7 @@ function SculpturalCore({
 
         {/* Orbital Ring 1 */}
         <mesh ref={ring1Ref} rotation={[Math.PI / 3, 0.2, 0]}>
-          <torusGeometry args={[2.25, 0.018, 16, 100]} />
+          <torusGeometry args={[2.25, 0.018, 12, isMobile ? 64 : 96]} />
           <meshStandardMaterial
             color={isLight ? "#4D7C0F" : "#C5F467"}
             emissive={isLight ? "#4D7C0F" : "#C5F467"}
@@ -104,7 +98,7 @@ function SculpturalCore({
 
         {/* Orbital Ring 2 */}
         <mesh ref={ring2Ref} rotation={[-Math.PI / 4, 0.6, 0]}>
-          <torusGeometry args={[2.55, 0.012, 16, 100]} />
+          <torusGeometry args={[2.55, 0.012, 12, isMobile ? 64 : 96]} />
           <meshStandardMaterial
             color={isLight ? "#0B0B0D" : "#F5F3EF"}
             transparent
@@ -140,17 +134,12 @@ export function HeroOrb() {
     getIsLightTheme,
     () => false
   );
-  const [webglAvailable] = useState(() => {
-    if (typeof document === "undefined") return true;
-    try {
-      const canvas = document.createElement("canvas");
-      return Boolean(
-        canvas.getContext("webgl2") || canvas.getContext("webgl")
-      );
-    } catch {
-      return false;
-    }
+  const [contextLost, setContextLost] = useState(false);
+  const [isMobile] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth < 768;
   });
+  const [webglAvailable] = useState(() => isWebGLSupported());
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -174,9 +163,12 @@ export function HeroOrb() {
     };
   }, []);
 
-  const dpr = useMemo<[number, number]>(() => [1, 1.75], []);
+  const dpr = useMemo<[number, number]>(
+    () => (isMobile ? [1, 1.25] : [1, 1.5]),
+    [isMobile]
+  );
 
-  if (!webglAvailable) {
+  if (!webglAvailable || contextLost) {
     return <StaticFallbackOrb />;
   }
 
@@ -185,16 +177,28 @@ export function HeroOrb() {
       <Canvas
         dpr={dpr}
         camera={{ position: [0, 0, 6.2], fov: 42 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        gl={{
+          antialias: !isMobile,
+          alpha: true,
+          powerPreference: isMobile ? "default" : "high-performance",
+        }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener("webglcontextlost", (e) => {
+            e.preventDefault();
+            setContextLost(true);
+          });
+        }}
       >
-        <ambientLight intensity={0.45} />
-        <directionalLight position={[5, 6, 4]} intensity={1.8} color="#F5F3EF" />
-        <pointLight position={[-5, -4, 3]} intensity={1.2} color="#C5F467" />
-        <Environment preset="studio" />
+        <ambientLight intensity={0.65} />
+        <directionalLight position={[5, 6, 4]} intensity={2.1} color="#F5F3EF" />
+        <directionalLight position={[-4, 3, -4]} intensity={1.1} color="#8C8C94" />
+        <pointLight position={[-5, -4, 3]} intensity={1.4} color="#C5F467" />
+        <pointLight position={[4, -3, 2]} intensity={0.9} color="#F5F3EF" />
         <SculpturalCore
           pointerRef={pointerRef}
           reducedMotion={reducedMotion}
           isLight={isLight}
+          isMobile={isMobile}
         />
       </Canvas>
     </div>

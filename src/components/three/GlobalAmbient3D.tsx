@@ -1,8 +1,14 @@
 "use client";
 
 import { useRef, useMemo, useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import {
+  getIsLightTheme,
+  isWebGLSupported,
+  subscribeTheme,
+} from "@/lib/utils/webgl";
 
 const ORBITAL_WORLDS = [
   { pos: [-4.5, 2.2, -5] as [number, number, number], scale: 0.75, speed: 0.35 },
@@ -12,28 +18,18 @@ const ORBITAL_WORLDS = [
   { pos: [0.4, -0.5, -13] as [number, number, number], scale: 1.35, speed: 0.18 },
 ];
 
-function subscribeTheme(cb: () => void) {
-  window.addEventListener("krishyn-theme-updated", cb);
-  return () => {
-    window.removeEventListener("krishyn-theme-updated", cb);
-  };
-}
-
-function getIsLightTheme(): boolean {
-  if (typeof document === "undefined") return false;
-  return document.documentElement.getAttribute("data-theme") === "light";
-}
-
 function MultiverseScene({
   pointerRef,
   scrollRef,
   reducedMotion,
   isLight,
+  isMobile,
 }: {
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
   scrollRef: React.MutableRefObject<number>;
   reducedMotion: boolean;
   isLight: boolean;
+  isMobile: boolean;
 }) {
   const universeRef = useRef<THREE.Group>(null);
   const starsRef = useRef<THREE.Points>(null);
@@ -67,7 +63,7 @@ function MultiverseScene({
       };
 
   const starPositions = useMemo(() => {
-    const count = 650;
+    const count = isMobile ? 220 : 650;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const theta = i * 2.39996;
@@ -77,7 +73,7 @@ function MultiverseScene({
       positions[i * 3 + 2] = -((i * 19) % 100) * 0.22 + 2;
     }
     return positions;
-  }, []);
+  }, [isMobile]);
 
   useFrame((state, delta) => {
     if (reducedMotion || !universeRef.current) return;
@@ -133,7 +129,7 @@ function MultiverseScene({
     <group ref={universeRef}>
       {/* Dimensional Portal Rings */}
       <mesh ref={portalARef} position={[0, 0, -6]} rotation={[0.6, 0.3, 0]}>
-        <torusGeometry args={[4.4, 0.028, 16, 120]} />
+        <torusGeometry args={[4.4, 0.028, 12, isMobile ? 56 : 120]} />
         <meshBasicMaterial
           color={colors.primary}
           transparent
@@ -142,7 +138,7 @@ function MultiverseScene({
       </mesh>
 
       <mesh ref={portalBRef} position={[0, 0, -9]} rotation={[-0.5, 0.7, 0.4]}>
-        <torusGeometry args={[6.2, 0.022, 16, 120]} />
+        <torusGeometry args={[6.2, 0.022, 12, isMobile ? 56 : 120]} />
         <meshBasicMaterial
           color={colors.secondary}
           transparent
@@ -151,7 +147,7 @@ function MultiverseScene({
       </mesh>
 
       <mesh ref={portalCRef} position={[0, 0, -12]} rotation={[0.9, -0.4, 0.2]}>
-        <torusGeometry args={[8.4, 0.022, 16, 120]} />
+        <torusGeometry args={[8.4, 0.022, 12, isMobile ? 56 : 120]} />
         <meshBasicMaterial
           color={colors.tertiary}
           transparent
@@ -208,25 +204,21 @@ function MultiverseScene({
 }
 
 export function GlobalAmbient3D() {
+  const pathname = usePathname();
   const pointerRef = useRef({ x: 0, y: 0 });
   const scrollRef = useRef(0);
+  const [contextLost, setContextLost] = useState(false);
+  const [isMobile] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth < 768;
+  });
   const isLight = useSyncExternalStore(
     subscribeTheme,
     getIsLightTheme,
     () => false
   );
 
-  const [webglAvailable] = useState(() => {
-    if (typeof document === "undefined") return false;
-    try {
-      const canvas = document.createElement("canvas");
-      return Boolean(
-        canvas.getContext("webgl2") || canvas.getContext("webgl")
-      );
-    } catch {
-      return false;
-    }
-  });
+  const [webglAvailable] = useState(() => isWebGLSupported());
 
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -263,7 +255,9 @@ export function GlobalAmbient3D() {
     };
   }, []);
 
-  if (!webglAvailable) return null;
+  if (!webglAvailable || contextLost) return null;
+  // On mobile homepage, HeroOrb already owns the single WebGL context so we avoid dual-context GPU crashes.
+  if (isMobile && pathname === "/") return null;
 
   return (
     <div
@@ -271,15 +265,26 @@ export function GlobalAmbient3D() {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={isMobile ? [1, 1] : [1, 1.5]}
         camera={{ position: [0, 0, 7], fov: 55 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        gl={{
+          antialias: !isMobile,
+          alpha: true,
+          powerPreference: isMobile ? "default" : "high-performance",
+        }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener("webglcontextlost", (e) => {
+            e.preventDefault();
+            setContextLost(true);
+          });
+        }}
       >
         <MultiverseScene
           pointerRef={pointerRef}
           scrollRef={scrollRef}
           reducedMotion={reducedMotion}
           isLight={isLight}
+          isMobile={isMobile}
         />
       </Canvas>
     </div>
