@@ -77,9 +77,38 @@ function getEmbedUrl(url: string): { type: "iframe" | "video"; src: string } {
   return { type: "video", src: url };
 }
 
+type VideoOrientation = "landscape" | "portrait" | "square";
+
+function detectInitialOrientation(film: FilmItem): VideoOrientation {
+  const url = film.videoUrl.toLowerCase();
+  const text = `${film.title} ${film.description}`.toLowerCase();
+
+  if (
+    url.includes("/shorts/") ||
+    url.includes("instagram.com/reel/") ||
+    film.category === "Reels & Short-Form" ||
+    text.includes("9:16") ||
+    text.includes("vertical") ||
+    text.includes("reel")
+  ) {
+    return "portrait";
+  }
+  if (text.includes("1:1") || text.includes("square")) {
+    return "square";
+  }
+  return "landscape";
+}
+
 export function FilmsShowcaseClient({ films }: { films: FilmItem[] }) {
   const [category, setCategory] = useState<"All" | FilmCategory>("All");
   const [activeFilm, setActiveFilm] = useState<FilmItem | null>(null);
+  const [detectedOrientation, setDetectedOrientation] =
+    useState<VideoOrientation | null>(null);
+
+  const openFilm = (film: FilmItem) => {
+    setDetectedOrientation(null);
+    setActiveFilm(film);
+  };
 
   const published = useMemo(() => films.filter((f) => f.published), [films]);
 
@@ -110,7 +139,7 @@ export function FilmsShowcaseClient({ films }: { films: FilmItem[] }) {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <button
               type="button"
-              onClick={() => setActiveFilm(featuredFilm)}
+              onClick={() => openFilm(featuredFilm)}
               className="group relative aspect-[16/9] w-full overflow-hidden bg-[#0B0B0D] lg:col-span-7 cursor-pointer"
               aria-label={`Play ${featuredFilm.title}`}
             >
@@ -156,7 +185,7 @@ export function FilmsShowcaseClient({ films }: { films: FilmItem[] }) {
 
                 <button
                   type="button"
-                  onClick={() => setActiveFilm(featuredFilm)}
+                  onClick={() => openFilm(featuredFilm)}
                   className="inline-flex items-center gap-2 rounded-full bg-[#C5F467] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B0B0D] cursor-pointer hover:bg-[#d4fa82]"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
@@ -205,7 +234,7 @@ export function FilmsShowcaseClient({ films }: { films: FilmItem[] }) {
             >
               <button
                 type="button"
-                onClick={() => setActiveFilm(film)}
+                onClick={() => openFilm(film)}
                 className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B0B0D] cursor-pointer"
                 aria-label={`Play ${film.title}`}
               >
@@ -244,7 +273,7 @@ export function FilmsShowcaseClient({ films }: { films: FilmItem[] }) {
                   <span>{film.role || "Film Production"}</span>
                   <button
                     type="button"
-                    onClick={() => setActiveFilm(film)}
+                    onClick={() => openFilm(film)}
                     className="font-semibold text-[#C5F467] hover:underline cursor-pointer"
                   >
                     Play
@@ -257,70 +286,94 @@ export function FilmsShowcaseClient({ films }: { films: FilmItem[] }) {
       )}
 
       {/* Fullscreen Video Modal */}
-      {activeFilm && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeFilm.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0D]/95 p-4 backdrop-blur-md sm:p-8"
-        >
-          <button
-            type="button"
-            onClick={() => setActiveFilm(null)}
-            aria-label="Close video player"
-            className="absolute top-6 right-6 rounded-full border border-white/15 bg-[#171719] p-3 text-[#F5F3EF] hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
+      {activeFilm && (() => {
+        const orientation =
+          detectedOrientation ?? detectInitialOrientation(activeFilm);
+        const embed = getEmbedUrl(activeFilm.videoUrl);
 
-          <div className="w-full max-w-5xl space-y-4">
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
-              {(() => {
-                const embed = getEmbedUrl(activeFilm.videoUrl);
-                if (embed.type === "iframe") {
-                  return (
-                    <iframe
-                      src={embed.src}
-                      title={activeFilm.title}
-                      className="h-full w-full"
-                      allow="fullscreen; picture-in-picture"
-                      allowFullScreen
-                    />
-                  );
-                }
-                return (
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeFilm.title}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0D]/95 p-4 backdrop-blur-md sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveFilm(null)}
+              aria-label="Close video player"
+              className="absolute top-5 right-5 z-10 rounded-full border border-white/15 bg-[#171719] p-3 text-[#F5F3EF] hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <div
+              className={cn(
+                "flex flex-col items-center space-y-4",
+                orientation === "landscape" ? "w-full max-w-5xl" : "w-auto max-w-[92vw]"
+              )}
+            >
+              <div
+                className={cn(
+                  "relative overflow-hidden rounded-2xl border border-white/10 bg-black",
+                  orientation === "portrait"
+                    ? "aspect-[9/16] h-[78vh] w-auto max-w-[90vw]"
+                    : orientation === "square"
+                    ? "aspect-square h-[75vh] w-auto max-w-[90vw]"
+                    : "aspect-video w-full max-h-[78vh]"
+                )}
+              >
+                {embed.type === "iframe" ? (
+                  <iframe
+                    src={embed.src}
+                    title={activeFilm.title}
+                    className="h-full w-full"
+                    allow="fullscreen; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
                   <video
                     src={embed.src}
                     controls
                     playsInline
                     preload="metadata"
-                    className="h-full w-full"
+                    onLoadedMetadata={(e) => {
+                      const { videoWidth, videoHeight } = e.currentTarget;
+                      if (videoWidth && videoHeight) {
+                        const ratio = videoWidth / videoHeight;
+                        if (ratio < 0.85) setDetectedOrientation("portrait");
+                        else if (ratio <= 1.15) setDetectedOrientation("square");
+                        else setDetectedOrientation("landscape");
+                      }
+                    }}
+                    className="h-full w-full object-contain"
                   />
-                );
-              })()}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h3 className="font-display text-xl font-bold text-[#F5F3EF]">
-                  {activeFilm.title}
-                </h3>
-                <p className="text-sm text-[#8C8C94]">
-                  {activeFilm.description}
-                </p>
+                )}
               </div>
-              <a
-                href={activeFilm.videoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5F467] hover:underline"
-              >
-                Open source
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+
+              <div className="flex w-full flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-xl font-bold text-[#F5F3EF]">
+                    {activeFilm.title}
+                  </h3>
+                  <p className="text-sm text-[#8C8C94]">
+                    {activeFilm.description}
+                  </p>
+                </div>
+                <a
+                  href={activeFilm.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C5F467] hover:underline"
+                >
+                  Open source
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
