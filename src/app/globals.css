@@ -100,11 +100,13 @@ html[data-theme="light"] #main-content > section.bg-\[\#FFFFFF\]\/90 {
   background-color: rgba(255, 255, 255, 0.92) !important;
 }
 
-/* Cards inside dark sections become crisp white cards with clear borders */
-html[data-theme="light"] section article.bg-\[\#171719\],
-html[data-theme="light"] section div.bg-\[\#171719\],
-html[data-theme="light"] footer div.bg-\[\#171719\],
-html[data-theme="light"] footer a.bg-\[\#171719\] {
+/* All cards & panels inside public pages become crisp white cards with clear borders */
+html[data-theme="light"] #main-content .bg-\[\#171719\],
+html[data-theme="light"] #main-content .bg-\[\#171719\]\/50,
+html[data-theme="light"] #main-content .bg-\[\#171719\]\/60,
+html[data-theme="light"] #main-content .bg-\[\#171719\]\/80,
+html[data-theme="light"] #main-content .bg-\[\#171719\]\/85,
+html[data-theme="light"] footer .bg-\[\#171719\] {
   background-color: #ffffff !important;
   color: #0b0b0d !important;
   border-color: rgba(11, 11, 13, 0.12) !important;
