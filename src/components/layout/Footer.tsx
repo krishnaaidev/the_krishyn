@@ -72,6 +72,7 @@ export function Footer({
                 { label: "Home", href: "/" },
                 { label: "About", href: "/about" },
                 { label: "Work", href: "/work" },
+                { label: "Designs", href: "/designs" },
                 { label: "Photography", href: "/photography" },
                 { label: "Films", href: "/films" },
                 { label: "Blog", href: "/blog" },

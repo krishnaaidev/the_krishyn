@@ -204,6 +204,28 @@ export interface BlogPost {
   updatedAt: string;
 }
 
+export type DesignCategory =
+  | "Brand Identity"
+  | "UI/UX"
+  | "Posters"
+  | "Social & Print"
+  | "Motion & 3D";
+
+export interface DesignItem {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  category: DesignCategory;
+  client?: string;
+  year?: string;
+  tools?: string[];
+  featured: boolean;
+  published: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
 export interface PlaygroundExperiment {
   id: string;
   title: string;

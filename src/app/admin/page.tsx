@@ -125,6 +125,7 @@ export default function AdminOverviewPage() {
             <div className="flex flex-wrap gap-3">
               {[
                 { label: "New Project", href: "/admin/projects" },
+                { label: "Add Design", href: "/admin/designs" },
                 { label: "Write Blog Post", href: "/admin/blog" },
                 { label: "Upload Photos", href: "/admin/gallery" },
                 { label: "Add Film", href: "/admin/films" },

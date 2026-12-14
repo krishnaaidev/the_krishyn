@@ -111,6 +111,23 @@ service cloud.firestore {
     //   - createdAt: timestamp or ISO string (required, immutable on update)
     //   - updatedAt: timestamp or ISO string (required)
     //
+    // Collection: designs
+    // Document ID: auto-generated
+    // Fields:
+    //   - id: string (optional, max 128)
+    //   - title: string (required, 1..200)
+    //   - description: string (optional, max 5000)
+    //   - imageUrl: string (required, valid URL or relative path, max 2048)
+    //   - category: string (required, enum: Brand Identity|UI/UX|Posters|Social & Print|Motion & 3D)
+    //   - client: string (optional, max 200)
+    //   - year: string (optional, max 20)
+    //   - tools: list<string> (optional, max 30)
+    //   - featured: bool (optional)
+    //   - published: bool (required)
+    //   - sortOrder: number (required, 0..10000)
+    //   - createdAt: timestamp or ISO string (required, immutable on update)
+    //   - updatedAt: timestamp or ISO string (optional)
+    //
     // Collection: siteSettings
     // Document ID: singleton (e.g. "main" or "default")
     // Fields:
@@ -385,6 +402,32 @@ service cloud.firestore {
         isValidTimestampOrDateString(data.updatedAt);
     }
 
+    function isValidDesign(data) {
+      return hasRequiredFields([
+          'title', 'imageUrl', 'category', 'published', 'sortOrder', 'createdAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id', 'title', 'description', 'imageUrl', 'category', 'client',
+          'year', 'tools', 'featured', 'published', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ]) &&
+        validOptionalString('id', 1, 128) &&
+        validString(data.title, 1, 200) &&
+        validOptionalString('description', 0, 5000) &&
+        isValidUrlOrPath(data.imageUrl) &&
+        data.category in ['Brand Identity', 'UI/UX', 'Posters', 'Social & Print', 'Motion & 3D'] &&
+        validOptionalString('client', 0, 200) &&
+        validOptionalString('year', 0, 20) &&
+        isValidOptionalList('tools', 30) &&
+        (!('featured' in data) || data.featured is bool) &&
+        data.published is bool &&
+        data.sortOrder is number &&
+        data.sortOrder >= 0 &&
+        data.sortOrder <= 10000 &&
+        isValidTimestampOrDateString(data.createdAt) &&
+        (!('updatedAt' in data) || isValidTimestampOrDateString(data.updatedAt));
+    }
+
     function isValidSiteSettings(data) {
       return hasRequiredFields([
           'agencyName', 'tagline', 'contactEmail', 'socialLinks',
@@ -485,6 +528,15 @@ service cloud.firestore {
       allow create: if isAdmin() && isValidBlog(request.resource.data);
       allow update: if isAdmin() &&
         isValidBlog(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /designs/{designId} {
+      allow get, list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() && isValidDesign(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidDesign(request.resource.data) &&
         areImmutableFieldsUnchanged(['createdAt']);
       allow delete: if isAdmin();
     }

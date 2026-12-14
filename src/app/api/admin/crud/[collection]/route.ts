@@ -9,6 +9,7 @@ const ALLOWED_COLLECTIONS = new Set([
   "services",
   "photography",
   "films",
+  "designs",
   "blogs",
   "testimonials",
   "enquiries",

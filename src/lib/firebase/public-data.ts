@@ -9,6 +9,7 @@ import {
 import { getAdminDb } from "@/lib/firebase/admin";
 import type {
   BlogPost,
+  DesignItem,
   FilmItem,
   PhotoItem,
   Project,
@@ -126,7 +127,7 @@ export async function getPublishedProjects(): Promise<Project[]> {
   if (!db) return DEFAULT_PROJECTS.filter((p) => p.published);
 
   try {
-    const [projSnap, photoSnap, filmSnap] = await Promise.all([
+    const [projSnap, photoSnap, filmSnap, designSnap] = await Promise.all([
       db
         .collection("projects")
         .where("published", "==", true)
@@ -134,6 +135,7 @@ export async function getPublishedProjects(): Promise<Project[]> {
         .get(),
       db.collection("photography").where("published", "==", true).get(),
       db.collection("films").where("published", "==", true).get(),
+      db.collection("designs").where("published", "==", true).get(),
     ]);
 
     const baseProjects: Project[] = projSnap.empty
@@ -209,9 +211,39 @@ export async function getPublishedProjects(): Promise<Project[]> {
         };
       });
 
-    return [...photoProjects, ...filmProjects, ...baseProjects].sort((a, b) =>
-      b.createdAt.localeCompare(a.createdAt)
-    );
+    const designProjects: Project[] = designSnap.docs.map((doc) => {
+      const data = doc.data() as Omit<DesignItem, "id" | "createdAt">;
+      const createdAt = serializeTimestamp(
+        (doc.data() as { createdAt?: unknown }).createdAt
+      );
+      return {
+        id: `design-${doc.id}`,
+        title: data.title,
+        slug: `design-${doc.id}`,
+        category: "Design",
+        year: data.year || createdAt.slice(0, 4) || "2026",
+        shortDescription:
+          data.description || `${data.category} design by The Krishyn.`,
+        description:
+          data.description || `${data.category} design by The Krishyn.`,
+        coverImage: data.imageUrl,
+        gallery: [data.imageUrl],
+        technologies: [data.category, ...(data.tools || [])].filter(Boolean),
+        projectType: data.client ? "Client" : "Completed",
+        isDemo: false,
+        featured: Boolean(data.featured),
+        published: true,
+        createdAt,
+        updatedAt: createdAt,
+      };
+    });
+
+    return [
+      ...designProjects,
+      ...photoProjects,
+      ...filmProjects,
+      ...baseProjects,
+    ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   } catch {
     return DEFAULT_PROJECTS.filter((p) => p.published);
   }
@@ -325,4 +357,35 @@ export async function getPublishedBlogs(): Promise<BlogPost[]> {
 export async function getBlogBySlug(slug: string): Promise<BlogPost | null> {
   const blogs = await getPublishedBlogs();
   return blogs.find((b) => b.slug === slug) ?? null;
+}
+
+export async function getPublishedDesigns(): Promise<DesignItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  const db = getAdminDb();
+  if (!db) return [];
+
+  try {
+    const snap = await db
+      .collection("designs")
+      .where("published", "==", true)
+      .get();
+
+    if (snap.empty) return [];
+
+    return snap.docs
+      .map((doc) => {
+        const data = doc.data();
+        const { updatedAt: _u, ...rest } = data as Record<string, unknown>;
+        void _u;
+        return {
+          id: doc.id,
+          ...(rest as Omit<DesignItem, "id" | "createdAt">),
+          createdAt: serializeTimestamp(data.createdAt),
+        };
+      })
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+  } catch {
+    return [];
+  }
 }
