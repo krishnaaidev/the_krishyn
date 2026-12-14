@@ -18,7 +18,7 @@ import {
   getFirebaseAuth,
   isFirebaseClientConfigured,
 } from "@/lib/firebase/client";
-import { Lock, Loader2, AlertCircle } from "lucide-react";
+import { Lock, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 
@@ -48,6 +48,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -174,8 +175,10 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
           {!configured && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
-              Firebase environment variables are not configured yet. Add your
-              Firebase keys to <code>.env.local</code> to enable admin sign-in.
+              Firebase client environment variables are missing in this
+              deployment. Add <code>NEXT_PUBLIC_FIREBASE_*</code> to your Vercel
+              Project Settings &gt; Environment Variables (and redeploy), or in{" "}
+              <code>.env.local</code> for local development.
             </div>
           )}
 
@@ -203,7 +206,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="9877938126 or admin@thekrishyn.com"
               />
             </div>
 
@@ -214,14 +216,28 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
               >
                 Password
               </label>
-              <Input
-                id="admin-password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-              />
+              <div className="relative">
+                <Input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pr-11"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C8C94] transition-colors hover:text-[#F5F3EF] cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <Button
