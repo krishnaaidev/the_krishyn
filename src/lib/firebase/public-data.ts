@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import {
   DEFAULT_FILMS,
   DEFAULT_PHOTOS,
@@ -15,15 +16,17 @@ import type {
 } from "@/types";
 
 function serializeTimestamp(val: unknown): string {
-  if (!val) return new Date().toISOString();
+  if (!val) return "2026-01-01T00:00:00.000Z";
   if (typeof val === "string") return val;
   if (typeof val === "object" && val !== null && "toDate" in val) {
     return (val as { toDate: () => Date }).toDate().toISOString();
   }
-  return new Date().toISOString();
+  return "2026-01-01T00:00:00.000Z";
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
+  "use cache";
+  cacheLife("minutes");
   const db = getAdminDb();
   if (!db) return DEFAULT_SITE_SETTINGS;
 
@@ -57,6 +60,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 }
 
 export async function getPublishedServices(): Promise<ServiceItem[]> {
+  "use cache";
+  cacheLife("minutes");
   const db = getAdminDb();
   if (!db) {
     return DEFAULT_SERVICES.filter((s) => s.published).sort(
@@ -96,6 +101,8 @@ export async function getServiceBySlug(
 }
 
 export async function getPublishedProjects(): Promise<Project[]> {
+  "use cache";
+  cacheLife("minutes");
   const db = getAdminDb();
   if (!db) return DEFAULT_PROJECTS.filter((p) => p.published);
 
@@ -128,6 +135,8 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
 }
 
 export async function getPublishedPhotos(): Promise<PhotoItem[]> {
+  "use cache";
+  cacheLife("minutes");
   const db = getAdminDb();
   if (!db) {
     return DEFAULT_PHOTOS.filter((p) => p.published).sort(
@@ -164,6 +173,8 @@ export async function getPublishedPhotos(): Promise<PhotoItem[]> {
 }
 
 export async function getPublishedFilms(): Promise<FilmItem[]> {
+  "use cache";
+  cacheLife("minutes");
   const db = getAdminDb();
   if (!db) return DEFAULT_FILMS.filter((f) => f.published);
 
