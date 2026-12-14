@@ -47,7 +47,7 @@ export function AdminShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, logout } = useAdminAuth();
+  const { logout } = useAdminAuth();
   const [lightTheme, setLightTheme] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -106,7 +106,7 @@ export function AdminShell({
                 href="/admin"
                 className="font-display text-lg font-bold tracking-[0.14em]"
               >
-                THE KRISHYN<span className="text-[#C5F467]">.</span>
+                THE KRISHYN
               </Link>
               <p className="mt-1 text-[11px] uppercase tracking-widest text-[#8C8C94]">
                 Studio CMS
@@ -144,8 +144,8 @@ export function AdminShell({
           </div>
 
           <div className="space-y-3 border-t border-current/10 pt-5">
-            <div className="truncate text-xs text-[#8C8C94]">
-              {user?.email}
+            <div className="truncate text-xs font-medium tracking-wider text-[#8C8C94]">
+              THE KRISHYN
             </div>
             <div className="flex items-center gap-2">
               <button

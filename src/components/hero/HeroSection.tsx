@@ -66,7 +66,9 @@ export function HeroSection({
 
           <motion.div {...fadeUp(0.15)} className="space-y-3">
             <h1 className="font-display text-5xl font-bold tracking-tight text-[#F5F3EF] sm:text-7xl lg:text-[5.25rem] lg:leading-[0.95]">
-              {content.heroTitle}
+              {content.heroTitle === "THE KRISHYN."
+                ? "THE KRISHYN"
+                : content.heroTitle}
             </h1>
             <p className="font-serif italic text-2xl text-[#C5F467] sm:text-3xl">
               {content.heroTagline}

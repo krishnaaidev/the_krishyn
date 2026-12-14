@@ -58,7 +58,6 @@ export function Footer({
               className="inline-block font-display text-3xl font-bold tracking-[0.14em] text-[#F5F3EF] sm:text-4xl"
             >
               {settings.agencyName}
-              <span className="text-[#C5F467]">.</span>
             </Link>
             <p className="font-serif italic text-lg text-[#C5F467] sm:text-xl">
               {settings.tagline}

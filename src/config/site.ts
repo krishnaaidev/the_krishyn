@@ -52,7 +52,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     ],
   },
   homepageContent: {
-    heroTitle: "THE KRISHYN.",
+    heroTitle: "THE KRISHYN",
     heroTagline: "Beyond Code. Beyond Creativity.",
     heroSubtitle:
       "We build digital experiences, engineer intelligent solutions and create visual stories.",

@@ -73,7 +73,7 @@ export function Navbar() {
           href="/"
           className="font-display text-lg font-bold tracking-[0.14em] text-[#F5F3EF] transition-colors hover:text-[#C5F467]"
         >
-          THE KRISHYN<span className="text-[#C5F467]">.</span>
+          THE KRISHYN
         </Link>
 
         {/* Desktop Links */}
