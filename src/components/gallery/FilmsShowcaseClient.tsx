@@ -296,18 +296,24 @@ export function FilmsShowcaseClient({ films }: { films: FilmItem[] }) {
             role="dialog"
             aria-modal="true"
             aria-label={activeFilm.title}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0D]/95 p-4 backdrop-blur-md sm:p-8"
+            onClick={() => setActiveFilm(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B0B0D]/95 p-4 backdrop-blur-md sm:p-8"
           >
             <button
               type="button"
-              onClick={() => setActiveFilm(null)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveFilm(null);
+              }}
               aria-label="Close video player"
-              className="absolute top-5 right-5 z-10 rounded-full border border-white/15 bg-[#171719] p-3 text-[#F5F3EF] hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer"
+              className="fixed top-5 right-5 z-[110] inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#171719] px-3.5 py-2.5 text-xs font-semibold text-[#F5F3EF] shadow-xl hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
+              <span>Close</span>
             </button>
 
             <div
+              onClick={(e) => e.stopPropagation()}
               className={cn(
                 "flex flex-col items-center space-y-4",
                 orientation === "landscape" ? "w-full max-w-5xl" : "w-auto max-w-[92vw]"

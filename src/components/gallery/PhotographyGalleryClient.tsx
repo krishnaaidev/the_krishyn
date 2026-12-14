@@ -134,31 +134,40 @@ export function PhotographyGalleryClient({
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0D]/95 p-4 backdrop-blur-md sm:p-8"
+          onClick={() => setSelectedIndex(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B0B0D]/95 p-4 backdrop-blur-md sm:p-8"
         >
           <button
             type="button"
-            onClick={() => setSelectedIndex(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedIndex(null);
+            }}
             aria-label="Close lightbox"
-            className="absolute top-6 right-6 rounded-full border border-white/15 bg-[#171719] p-3 text-[#F5F3EF] hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer"
+            className="fixed top-5 right-5 z-[110] inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#171719] px-3.5 py-2.5 text-xs font-semibold text-[#F5F3EF] shadow-xl hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
+            <span>Close</span>
           </button>
 
           <button
             type="button"
-            onClick={() =>
+            onClick={(e) => {
+              e.stopPropagation();
               setSelectedIndex(
                 (selectedIndex - 1 + filtered.length) % filtered.length
-              )
-            }
+              );
+            }}
             aria-label="Previous photograph"
-            className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-[#171719] p-3 text-[#F5F3EF] hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer sm:left-8"
+            className="fixed left-4 top-1/2 z-[110] -translate-y-1/2 rounded-full border border-white/20 bg-[#171719] p-3 text-[#F5F3EF] hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer sm:left-8"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <div className="mx-auto flex max-w-5xl flex-col items-center">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mx-auto flex max-w-5xl flex-col items-center"
+          >
             <div className="relative h-[62vh] w-[85vw] max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-[#171719]">
               <Image
                 src={activePhoto.imageUrl}
@@ -196,11 +205,12 @@ export function PhotographyGalleryClient({
 
           <button
             type="button"
-            onClick={() =>
-              setSelectedIndex((selectedIndex + 1) % filtered.length)
-            }
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedIndex((selectedIndex + 1) % filtered.length);
+            }}
             aria-label="Next photograph"
-            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-[#171719] p-3 text-[#F5F3EF] hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer sm:right-8"
+            className="fixed right-4 top-1/2 z-[110] -translate-y-1/2 rounded-full border border-white/20 bg-[#171719] p-3 text-[#F5F3EF] hover:border-[#C5F467] hover:text-[#C5F467] cursor-pointer sm:right-8"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
