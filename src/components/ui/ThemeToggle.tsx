@@ -3,23 +3,17 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
-const THEME_KEY = "krishyn_theme";
+let currentLightTheme = false;
 
 function subscribe(callback: () => void) {
   window.addEventListener("krishyn-theme-updated", callback);
-  window.addEventListener("storage", callback);
   return () => {
     window.removeEventListener("krishyn-theme-updated", callback);
-    window.removeEventListener("storage", callback);
   };
 }
 
 function getSnapshot(): boolean {
-  try {
-    return localStorage.getItem(THEME_KEY) === "light";
-  } catch {
-    return false;
-  }
+  return currentLightTheme;
 }
 
 function getServerSnapshot(): boolean {
@@ -38,12 +32,8 @@ export function ThemeToggle() {
   }, [light]);
 
   const toggle = () => {
-    try {
-      localStorage.setItem(THEME_KEY, light ? "dark" : "light");
-      window.dispatchEvent(new Event("krishyn-theme-updated"));
-    } catch {
-      // Ignore
-    }
+    currentLightTheme = !currentLightTheme;
+    window.dispatchEvent(new Event("krishyn-theme-updated"));
   };
 
   return (

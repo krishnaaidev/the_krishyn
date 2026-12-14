@@ -78,61 +78,104 @@ body {
   background: #8c8c94;
 }
 
-/* Light theme override across all public sections */
+/* Light theme override: crisp editorial Ivory & White with high-contrast text */
 html[data-theme="light"] body {
   background-color: #f5f3ef;
   color: #0b0b0d;
 }
 
-html[data-theme="light"] .bg-\[\#0B0B0D\],
-html[data-theme="light"] .bg-\[\#0B0B0D\]\/75,
-html[data-theme="light"] .bg-\[\#0B0B0D\]\/80,
-html[data-theme="light"] .bg-\[\#0B0B0D\]\/90,
-html[data-theme="light"] .bg-\[\#0B0B0D\]\/95 {
-  background-color: rgba(245, 243, 239, 0.88) !important;
+/* Top-level shell, header, footer, and dark sections switch to Ivory/White */
+html[data-theme="light"] #main-content > section,
+html[data-theme="light"] header,
+html[data-theme="light"] footer,
+html[data-theme="light"] #mobile-navigation {
+  background-color: rgba(245, 243, 239, 0.9) !important;
+  color: #0b0b0d !important;
 }
 
-html[data-theme="light"] .bg-\[\#171719\],
-html[data-theme="light"] .bg-\[\#171719\]\/60,
-html[data-theme="light"] .bg-\[\#171719\]\/80,
-html[data-theme="light"] .bg-\[\#171719\]\/85,
-html[data-theme="light"] .bg-\[\#171719\]\/95 {
-  background-color: rgba(255, 255, 255, 0.9) !important;
+html[data-theme="light"] #main-content > section.bg-\[\#171719\],
+html[data-theme="light"] #main-content > section.bg-\[\#171719\]\/85,
+html[data-theme="light"] #main-content > section.bg-\[\#FFFFFF\],
+html[data-theme="light"] #main-content > section.bg-\[\#FFFFFF\]\/90 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
 }
 
+/* Cards inside dark sections become crisp white cards with clear borders */
+html[data-theme="light"] section article.bg-\[\#171719\],
+html[data-theme="light"] section div.bg-\[\#171719\],
+html[data-theme="light"] footer div.bg-\[\#171719\],
+html[data-theme="light"] footer a.bg-\[\#171719\] {
+  background-color: #ffffff !important;
+  color: #0b0b0d !important;
+  border-color: rgba(11, 11, 13, 0.12) !important;
+}
+
+/* High-contrast text colors on light surfaces */
 html[data-theme="light"] .text-\[\#F5F3EF\],
 html[data-theme="light"] .text-\[\#F5F3EF\]\/80,
+html[data-theme="light"] .text-\[\#F5F3EF\]\/85,
 html[data-theme="light"] .text-\[\#F5F3EF\]\/90 {
   color: #0b0b0d !important;
 }
 
 html[data-theme="light"] .text-\[\#8C8C94\] {
-  color: #52525b !important;
+  color: #4b4b53 !important;
 }
 
-html[data-theme="light"] .text-\[\#C5F467\]:not(.bg-\[\#0B0B0D\] *) {
-  color: #4d7c0f !important;
+html[data-theme="light"] .text-\[\#C5F467\] {
+  color: #3f6212 !important;
+}
+
+/* Keep dark buttons & badges readable in light mode */
+html[data-theme="light"] a.bg-\[\#0B0B0D\],
+html[data-theme="light"] button.bg-\[\#0B0B0D\],
+html[data-theme="light"] span.bg-\[\#0B0B0D\]\/85,
+html[data-theme="light"] span.bg-\[\#0B0B0D\]\/90,
+html[data-theme="light"] div.bg-\[\#0B0B0D\]\/80 {
+  background-color: #0b0b0d !important;
+  color: #f5f3ef !important;
+}
+html[data-theme="light"] a.bg-\[\#0B0B0D\] .text-\[\#C5F467\],
+html[data-theme="light"] button.bg-\[\#0B0B0D\].text-\[\#C5F467\],
+html[data-theme="light"] span.bg-\[\#0B0B0D\]\/90.text-\[\#C5F467\] {
+  color: #c5f467 !important;
+}
+
+/* Keep primary lime CTA buttons crisp */
+html[data-theme="light"] a.bg-\[\#C5F467\],
+html[data-theme="light"] button.bg-\[\#C5F467\] {
+  background-color: #c5f467 !important;
+  color: #0b0b0d !important;
+}
+
+/* Keep text over photo/film gradient overlays white & legible */
+html[data-theme="light"] button.group .bottom-4 .text-\[\#F5F3EF\],
+html[data-theme="light"] button.group .bottom-4 .text-\[\#C5F467\] {
+  color: #ffffff !important;
+}
+html[data-theme="light"] button.group .bottom-4 .text-\[\#C5F467\] {
+  color: #c5f467 !important;
 }
 
 html[data-theme="light"] .border-white\/10,
 html[data-theme="light"] .border-white\/15,
 html[data-theme="light"] .border-white\/20,
 html[data-theme="light"] .border-white\/25 {
-  border-color: rgba(11, 11, 13, 0.12) !important;
+  border-color: rgba(11, 11, 13, 0.14) !important;
 }
 
 html[data-theme="light"] .hero-scrim {
   background-image: linear-gradient(
     to right,
-    rgba(245, 243, 239, 0.9),
-    rgba(245, 243, 239, 0.6),
+    rgba(245, 243, 239, 0.92),
+    rgba(245, 243, 239, 0.65),
     transparent
   ) !important;
 }
 
 /* Keep fullscreen media lightboxes & video modals dark & cinematic */
 html[data-theme="light"] [role="dialog"] {
-  background-color: rgba(11, 11, 13, 0.95) !important;
+  background-color: rgba(11, 11, 13, 0.96) !important;
   color: #f5f3ef !important;
 }
 html[data-theme="light"] [role="dialog"] .text-\[\#F5F3EF\] {
@@ -140,6 +183,9 @@ html[data-theme="light"] [role="dialog"] .text-\[\#F5F3EF\] {
 }
 html[data-theme="light"] [role="dialog"] .text-\[\#C5F467\] {
   color: #c5f467 !important;
+}
+html[data-theme="light"] [role="dialog"] .text-\[\#8C8C94\] {
+  color: #a1a1aa !important;
 }
 html[data-theme="light"] [role="dialog"] .bg-\[\#171719\] {
   background-color: #171719 !important;

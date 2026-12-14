@@ -7,19 +7,14 @@ import * as THREE from "three";
 
 function subscribeTheme(cb: () => void) {
   window.addEventListener("krishyn-theme-updated", cb);
-  window.addEventListener("storage", cb);
   return () => {
     window.removeEventListener("krishyn-theme-updated", cb);
-    window.removeEventListener("storage", cb);
   };
 }
 
 function getIsLightTheme(): boolean {
-  try {
-    return localStorage.getItem("krishyn_theme") === "light";
-  } catch {
-    return false;
-  }
+  if (typeof document === "undefined") return false;
+  return document.documentElement.getAttribute("data-theme") === "light";
 }
 
 interface SculpturalCoreProps {
