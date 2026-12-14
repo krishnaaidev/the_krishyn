@@ -97,7 +97,7 @@ export function WorkGridClient({ projects }: { projects: Project[] }) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {filtered.map((project) => (
             <article key={project.id} className="group flex flex-col">
               <Link
@@ -108,10 +108,10 @@ export function WorkGridClient({ projects }: { projects: Project[] }) {
                   src={project.coverImage}
                   alt={project.title}
                   fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                   <Badge variant="dark" className="bg-[#0B0B0D]/85 text-[#F5F3EF]">
                     {project.category}
                   </Badge>
@@ -124,21 +124,21 @@ export function WorkGridClient({ projects }: { projects: Project[] }) {
                 </div>
               </Link>
 
-              <div className="mt-5 space-y-2">
-                <div className="flex items-center gap-3 text-xs font-medium text-[#8C8C94]">
+              <div className="mt-4 space-y-1.5">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#8C8C94]">
                   <span>{project.year}</span>
                   <span>&bull;</span>
-                  <span>{project.technologies.slice(0, 3).join(" / ")}</span>
+                  <span className="truncate">{project.technologies.slice(0, 2).join(" / ")}</span>
                 </div>
-                <h2 className="font-display text-2xl font-bold text-[#0B0B0D]">
+                <h2 className="font-display text-lg font-bold text-[#0B0B0D] leading-snug">
                   <Link href={`/work/${project.slug}`} className="hover:underline">
                     {project.title}
                   </Link>
                 </h2>
-                <p className="text-sm leading-relaxed text-[#0B0B0D]/75">
+                <p className="text-xs leading-relaxed text-[#0B0B0D]/75 line-clamp-2">
                   {project.shortDescription}
                 </p>
-                <div className="pt-2">
+                <div className="pt-1.5">
                   <Link
                     href={`/work/${project.slug}`}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0B0B0D] hover:underline"

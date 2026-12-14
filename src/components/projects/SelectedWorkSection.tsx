@@ -29,7 +29,7 @@ export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
 
   const filteredProjects = useMemo(() => {
     const published = projects.filter((p) => p.published);
-    if (activeFilter === "All") return published.slice(0, 6);
+    if (activeFilter === "All") return published.slice(0, 8);
     return published.filter((p) => p.category === activeFilter);
   }, [projects, activeFilter]);
 
@@ -79,9 +79,9 @@ export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
             </p>
           </div>
         ) : (
-          <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-2">
+          <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {filteredProjects.map((project, index) => (
-              <Reveal key={project.id} delay={index * 0.06}>
+              <Reveal key={project.id} delay={index * 0.05}>
                 <article className="group flex flex-col">
                   <Link
                     href={`/work/${project.slug}`}
@@ -91,10 +91,10 @@ export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
                       src={project.coverImage}
                       alt={project.title}
                       fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
                       <Badge variant="dark" className="bg-[#0B0B0D]/85 text-[#F5F3EF] backdrop-blur-sm">
                         {project.category}
                       </Badge>
@@ -106,25 +106,25 @@ export function SelectedWorkSection({ projects }: SelectedWorkSectionProps) {
                     </div>
                   </Link>
 
-                  <div className="mt-5 flex items-start justify-between gap-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3 text-xs font-medium text-[#8C8C94]">
+                  <div className="mt-4 flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2 text-xs font-medium text-[#8C8C94]">
                         <span>{project.year}</span>
                         <span>&bull;</span>
                         <span>{project.projectType}</span>
                       </div>
-                      <h3 className="font-display text-2xl font-bold text-[#0B0B0D] transition-colors group-hover:text-[#0B0B0D]/70">
+                      <h3 className="font-display text-lg font-bold text-[#0B0B0D] leading-snug transition-colors group-hover:text-[#0B0B0D]/70">
                         <Link href={`/work/${project.slug}`}>
                           {project.title}
                         </Link>
                       </h3>
-                      <p className="text-sm leading-relaxed text-[#8C8C94]">
+                      <p className="text-xs leading-relaxed text-[#8C8C94] line-clamp-2">
                         {project.shortDescription}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-3">
                     <Link
                       href={`/work/${project.slug}`}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0B0B0D] transition-colors hover:text-[#0B0B0D]/70"
