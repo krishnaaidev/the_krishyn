@@ -38,7 +38,7 @@ export function HeroSection({
         };
 
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden bg-[#0B0B0D]/75 pt-24 pb-16 text-[#F5F3EF]">
+    <section className="relative flex min-h-[100dvh] items-center overflow-hidden bg-[#0B0B0D]/75 pt-24 pb-16 text-[#F5F3EF]">
       {/* Subtle architectural grid */}
       <div
         aria-hidden="true"

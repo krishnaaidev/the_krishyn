@@ -203,7 +203,7 @@ export default function AdminGalleryPage() {
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               placeholder="Camera (optional)"
               value={camera}
@@ -215,7 +215,7 @@ export default function AdminGalleryPage() {
               onChange={(e) => setLens(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               placeholder="Location (optional)"
               value={location}

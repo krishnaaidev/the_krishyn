@@ -206,7 +206,7 @@ export default function AdminProjectsPage() {
             onChange={(e) => setForm({ ...form, slug: e.target.value })}
           />
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Select
               value={form.category}
               onChange={(e) =>
@@ -245,7 +245,7 @@ export default function AdminProjectsPage() {
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               placeholder="Year (e.g. 2026)"
               value={form.year}
@@ -326,7 +326,7 @@ export default function AdminProjectsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               placeholder="Live URL (optional)"
               value={form.liveUrl}

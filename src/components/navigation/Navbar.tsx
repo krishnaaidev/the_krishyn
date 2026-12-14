@@ -124,7 +124,7 @@ export function Navbar() {
       {mobileOpen && (
         <div
           id="mobile-navigation"
-          className="border-t border-white/10 bg-[#0B0B0D] px-6 py-6 lg:hidden"
+          className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-white/10 bg-[#0B0B0D] px-6 py-6 lg:hidden"
         >
           <ul className="flex flex-col gap-4">
             {NAV_LINKS.map((item) => {

@@ -141,7 +141,7 @@ export default function AdminEnquiriesPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <Select
                     value={item.status}
                     onChange={(e) =>

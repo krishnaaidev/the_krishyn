@@ -54,7 +54,7 @@ export function AdminShell({
   return (
     <div
       className={cn(
-        "min-h-screen transition-colors",
+        "min-h-screen overflow-x-hidden transition-colors",
         lightTheme
           ? "bg-[#F5F3EF] text-[#0B0B0D]"
           : "bg-[#0B0B0D] text-[#F5F3EF]"
@@ -82,7 +82,14 @@ export function AdminShell({
         </button>
       </div>
 
-      <div className="flex">
+      <div className="relative flex min-w-0">
+        {mobileOpen && (
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-30 bg-black/60 backdrop-blur-xs lg:hidden"
+          />
+        )}
         {/* Sidebar */}
         <aside
           className={cn(
@@ -178,7 +185,7 @@ export function AdminShell({
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-6 lg:p-10 max-w-6xl">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10 max-w-6xl">
           <div className="mb-8 border-b border-current/10 pb-6">
             <h1 className="font-display text-3xl font-bold">{title}</h1>
             {description && (

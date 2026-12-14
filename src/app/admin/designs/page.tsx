@@ -172,7 +172,7 @@ export default function AdminDesignsPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               placeholder="Client (optional)"
               value={client}
@@ -184,7 +184,7 @@ export default function AdminDesignsPage() {
               onChange={(e) => setYear(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               placeholder="Tools (comma-separated)"
               value={toolsInput}
