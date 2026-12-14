@@ -22,7 +22,14 @@ export function getFirebaseAdminApp(): App | null {
     return adminApp;
   }
 
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  const rawKey = process.env.FIREBASE_PRIVATE_KEY?.trim();
+  const unquoted =
+    rawKey &&
+    ((rawKey.startsWith('"') && rawKey.endsWith('"')) ||
+      (rawKey.startsWith("'") && rawKey.endsWith("'")))
+      ? rawKey.slice(1, -1)
+      : rawKey;
+  const privateKey = unquoted?.replace(/\\n/g, "\n");
   if (!privateKey) return null;
 
   adminApp = initializeApp({

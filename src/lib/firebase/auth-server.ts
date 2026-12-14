@@ -24,7 +24,7 @@ export async function verifyAdminRequest(
   if (!auth) return null;
 
   try {
-    const decoded = await auth.verifyIdToken(idToken, true);
+    const decoded = await auth.verifyIdToken(idToken, false);
 
     if (decoded.admin === true) {
       return {
